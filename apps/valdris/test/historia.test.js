@@ -2,9 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REGIONES } from '../js/datos.js';
+import { REGIONES, HABILIDADES, INTRO_COMBATE } from '../js/datos.js';
 import { crearPartida, intentarRefinar } from '../js/estado.js';
-import { CAPITULOS, capituloActual, registrarEventoHistoria, reclamarContrato, reclamarCofreDiario } from '../js/historia.js';
+import {
+  CAPITULOS, ESCENAS_PROLOGO, ESCENA_VICTORIA,
+  capituloActual, registrarEventoHistoria, reclamarContrato, reclamarCofreDiario
+} from '../js/historia.js';
 
 test('los 16 capítulos de historia progresan y desbloquean las 5 regiones', () => {
   assert.equal(CAPITULOS.length, 16);
@@ -86,5 +89,32 @@ test('los 5 blueprints regionales existen, parsean y tienen POIs y cámaras requ
     assert.ok(ids.has(r.altarGrieta), `${r.id} sin altarGrieta ${r.altarGrieta}`);
     if (r.portalSig) assert.ok(ids.has(r.portalSig.poi), `${r.id} sin portalSig`);
     if (r.portalAnt) assert.ok(ids.has(r.portalAnt.poi), `${r.id} sin portalAnt`);
+  }
+});
+
+test('todas las ilustraciones WebP de historia, regiones, habilidades y combate existen y son válidas', () => {
+  const dir = path.resolve('apps/valdris/assets/ilustraciones');
+  const refs = new Set();
+  for (const s of ESCENAS_PROLOGO) { assert.ok(s.ilustracion); refs.add(s.ilustracion); }
+  for (const s of ESCENA_VICTORIA) { assert.ok(s.ilustracion); refs.add(s.ilustracion); }
+  for (const c of CAPITULOS) { assert.ok(c.ilustracion, `Capítulo ${c.id} sin ilustración`); refs.add(c.ilustracion); }
+  for (const r of REGIONES) { assert.ok(r.ilustracion && r.introTexto, `Región ${r.id} incompleta`); refs.add(r.ilustracion); }
+  for (const h of Object.values(HABILIDADES)) {
+    assert.ok(h.ilustracion && h.demoTipo && h.tactica, `Habilidad ${h.id} incompleta`);
+    refs.add(h.ilustracion);
+  }
+  for (const m of INTRO_COMBATE) {
+    assert.ok(m.ilustracion && m.demoTipo && m.tactica, `Intro combate ${m.id} incompleta`);
+    refs.add(m.ilustracion);
+  }
+  assert.ok(refs.size >= 10, `Se esperaban >=10 ilustraciones referenciadas, hay ${refs.size}`);
+
+  for (const file of refs) {
+    const full = path.join(dir, file);
+    assert.ok(fs.existsSync(full), `Falta ilustración: ${file}`);
+    const buf = fs.readFileSync(full);
+    assert.ok(buf.length > 1000 && buf.length < 500 * 1024, `Tamaño inesperado en ${file}: ${buf.length}`);
+    assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF', `${file} no tiene cabecera RIFF`);
+    assert.equal(buf.subarray(8, 12).toString('ascii'), 'WEBP', `${file} no tiene cabecera WEBP`);
   }
 });

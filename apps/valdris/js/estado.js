@@ -73,6 +73,9 @@ export function crearPartida(opciones) {
     contratosProgreso: {},
     contratosCompletados: [],
     historia: { paso: 0, progreso: 0, completada: false, victoria: false },
+    regionesVistas: ['llanura'],
+    prologoVisto: false,
+    habsPresentadas: ['tajo_cruzado', 'lanza_arcana'],
     diario: { ultimoDia: null, racha: 0 },
     kills: 0,
     muertes: 0,
@@ -495,6 +498,9 @@ export function deserializarPartida(texto) {
     materiales: Object.assign(base.materiales, p.materiales),
     consumibles: Object.assign(base.consumibles, p.consumibles),
     historia: Object.assign(base.historia, p.historia),
+    regionesVistas: Array.isArray(p.regionesVistas) ? p.regionesVistas : base.regionesVistas,
+    prologoVisto: Boolean(p.prologoVisto),
+    habsPresentadas: Array.isArray(p.habsPresentadas) ? p.habsPresentadas : base.habsPresentadas,
     diario: Object.assign(base.diario, p.diario),
     barra: Object.assign(base.barra, p.barra)
   });

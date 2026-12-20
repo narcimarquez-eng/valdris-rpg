@@ -38,6 +38,7 @@ jobs:
           for bp in 01-llanura-ceniza 02-bosque-marisma 03-cumbres-bastion 04-cripta-cristal 05-grieta-kroth; do
             test -f "_site/apps/valdris/mundos/$bp.blueprint.json"
           done
+          test -f _site/apps/valdris/assets/ilustraciones/prologo_grieta.webp
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5

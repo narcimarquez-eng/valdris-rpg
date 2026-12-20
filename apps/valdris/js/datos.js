@@ -88,51 +88,88 @@ export const HABILIDADES = {
     id: 'tajo_cruzado', nombre: 'Tajo Cruzado', icono: '⚔️', nivelReq: 1,
     mana: 10, cd: 3.5, mult: 1.85, rango: 4.4, tipo: 'cono',
     anim: 'slash', color: '#ffd27a', aturde: 0,
-    desc: 'Doble corte frontal rápido que enlaza combos.'
+    ilustracion: 'hab_acero_torbellino.webp', demoTipo: 'tajo_cruzado',
+    desc: 'Doble corte frontal rápido que enlaza combos.',
+    tactica: 'Úsala justo después de un ataque básico para subir la cadena de combo (+10 % por golpe distinto hasta +40 %).'
   },
   lanza_arcana: {
     id: 'lanza_arcana', nombre: 'Lanza Arcana', icono: '✦', nivelReq: 1,
     mana: 12, cd: 3.0, mult: 1.75, rango: 28, tipo: 'proyectil',
     anim: 'cast', color: '#5fd8ff', aturde: 0.35,
-    desc: 'Proyectil penetrante a distancia; interrumpe conjuros.'
+    ilustracion: 'hab_arcano_nova.webp', demoTipo: 'lanza_arcana',
+    desc: 'Proyectil penetrante a distancia; interrumpe conjuros.',
+    tactica: 'Perfecta para iniciar el combate a distancia, rematar enemigos que huyen o cortar a arqueros y chamanes.'
   },
   tajo_giratorio: {
     id: 'tajo_giratorio', nombre: 'Tajo Giratorio', icono: '🌀', nivelReq: 3,
     mana: 16, cd: 5.5, mult: 2.1, rango: 4.6, tipo: 'area',
     anim: 'spin', color: '#ffae4a', aturde: 0,
-    desc: 'Barrido de 360° que golpea a todos los enemigos cercanos.'
+    ilustracion: 'hab_acero_torbellino.webp', demoTipo: 'tajo_giratorio',
+    desc: 'Barrido de 360° que golpea a todos los enemigos cercanos.',
+    tactica: 'Brilla cuando te rodean manadas de lobos, saqueadores orcos o las oleadas de una Grieta de Kroth.'
   },
   estocada_relampago: {
     id: 'estocada_relampago', nombre: 'Estocada Relámpago', icono: '⚡', nivelReq: 5,
     mana: 15, cd: 5.0, mult: 2.35, rango: 7.5, tipo: 'embestida',
     anim: 'thrust', color: '#8be8ff', aturde: 0.8,
-    desc: 'Avanza velozmente y atraviesa al objetivo con descarga eléctrica.'
+    ilustracion: 'hab_acero_torbellino.webp', demoTipo: 'estocada_relampago',
+    desc: 'Avanza velozmente y atraviesa al objetivo con descarga eléctrica.',
+    tactica: 'Acorta la distancia hacia arqueros o chamanes en un instante y aprovecha sus 0,8 s de aturdimiento para encadenar combo.'
   },
   impacto_sismico: {
     id: 'impacto_sismico', nombre: 'Impacto Sísmico', icono: '🪨', nivelReq: 7,
     mana: 22, cd: 7.5, mult: 2.65, rango: 6.0, tipo: 'area',
     anim: 'slam', color: '#ffb866', aturde: 1.3,
-    desc: 'Quiebra el suelo en área y aturde a las criaturas.'
+    ilustracion: 'hab_sismo_alba.webp', demoTipo: 'impacto_sismico',
+    desc: 'Quiebra el suelo en área y aturde a las criaturas.',
+    tactica: 'Inmoviliza grupos enteros durante 1,3 s: lánzala tras atraer a los enemigos o justo después de una Parada Perfecta.'
   },
   explosion_nova: {
     id: 'explosion_nova', nombre: 'Explosión Nova', icono: '💥', nivelReq: 10,
     mana: 28, cd: 9.5, mult: 3.0, rango: 7.8, tipo: 'area',
     anim: 'nova', color: '#78d8ff', aturde: 0.9,
-    desc: 'Onda expansiva arcana de gran alcance.'
+    ilustracion: 'hab_arcano_nova.webp', demoTipo: 'explosion_nova',
+    desc: 'Onda expansiva arcana de gran alcance.',
+    tactica: 'Su radio enorme (7,8 m) limpia oleadas completas y daña varios Cristales de Enlace de Kroth al mismo tiempo.'
   },
   torbellino_valdris: {
     id: 'torbellino_valdris', nombre: 'Torbellino de Valdris', icono: '🌪️', nivelReq: 13,
     mana: 30, cd: 10.5, mult: 3.35, rango: 5.8, tipo: 'area',
     anim: 'whirlwind', color: '#ff8a3d', aturde: 0.6,
-    desc: 'Tormenta de acero que golpea dos veces alrededor.'
+    ilustracion: 'hab_acero_torbellino.webp', demoTipo: 'torbellino_valdris',
+    desc: 'Tormenta de acero que golpea dos veces alrededor.',
+    tactica: 'Alcanza su máximo potencial con combo ×1.40 o tras un Contraataque ×2.5 contra élites y jefes.'
   },
   sentencia_abismo: {
     id: 'sentencia_abismo', nombre: 'Sentencia del Alba', icono: '☀️', nivelReq: 16,
     mana: 36, cd: 13.0, mult: 4.1, rango: 8.5, tipo: 'area',
     anim: 'nova', color: '#ffe57a', aturde: 1.8,
-    desc: 'Invoca un pilar solar que purga al Abismo.'
+    ilustracion: 'hab_sismo_alba.webp', demoTipo: 'sentencia_abismo',
+    desc: 'Invoca un pilar solar que purga al Abismo.',
+    tactica: 'Tu técnica definitiva: guárdala para el pico del combo o cuando un jefe esté aturdido tras una Parada Perfecta.'
   }
 };
+
+export const INTRO_COMBATE = [
+  {
+    id: 'combate_combo',
+    nombre: 'Cadena de Combo (+40 %)',
+    icono: '🔥',
+    ilustracion: 'hab_combate_parry.webp',
+    demoTipo: 'combate_combo',
+    resumen: 'Alterna ataques básicos (Clic izq. / J) y habilidades distintas (Q, E, Z, V) en menos de 4,5 s.',
+    tactica: 'Cada acción diferente eleva tu multiplicador: ×1.00 → ×1.10 → ×1.20 → ×1.30 → ×1.40. No repitas siempre la misma técnica.'
+  },
+  {
+    id: 'parry_contra',
+    nombre: 'Parada Perfecta y Contraataque (×2.5)',
+    icono: '🛡️',
+    ilustracion: 'hab_combate_parry.webp',
+    demoTipo: 'parry_contra',
+    resumen: 'Cuando un enemigo anuncia su golpe devastador con anillo rojo y el aviso ⚠️ ¡DEFIENDE!, mantén Clic derecho.',
+    tactica: 'Una Parada Perfecta anula el 100 % del daño, aturde al rival 2,2 s y enciende tu anillo dorado de Contraataque ×2.5.'
+  }
+];
 
 export const BARRA_INICIAL = { q: 'tajo_cruzado', e: 'lanza_arcana', z: 'tajo_giratorio', v: 'estocada_relampago' };
 
@@ -298,6 +335,8 @@ export const REGIONES = [
     subtitulo: 'Villa de Valdris · Nivel 1–4',
     nivelMin: 1, nivelMax: 4,
     blueprint: '01-llanura-ceniza.blueprint.json',
+    ilustracion: 'region_llanura.webp',
+    introTexto: 'El último bastión libre de Valdris se alza entre murallas doradas. Equípate en la forja de Brann y despeja el Páramo de Ceniza.',
     colorMapa: '#d4a84f',
     posMapa: { x: 20, y: 78 },
     luzLinterna: 0.9,
@@ -328,6 +367,8 @@ export const REGIONES = [
     subtitulo: 'Marisma de Óxido · Nivel 5–9',
     nivelMin: 5, nivelMax: 9,
     blueprint: '02-bosque-marisma.blueprint.json',
+    ilustracion: 'region_bosque.webp',
+    introTexto: 'Luciérnagas doradas guían tus pasos entre la bruma otoñal y la cascada esmeralda. Los saqueadores orcos custodian la primera Grieta.',
     colorMapa: '#73b868',
     posMapa: { x: 35, y: 58 },
     luzLinterna: 3.4,
@@ -356,6 +397,8 @@ export const REGIONES = [
     subtitulo: 'Bastión Caído · Nivel 10–14',
     nivelMin: 10, nivelMax: 14,
     blueprint: '03-cumbres-bastion.blueprint.json',
+    ilustracion: 'region_cumbres.webp',
+    introTexto: 'Tormentas de nieve envuelven el Bastión Caído. Solo el acero refinado y las gemas rúnicas podrán quebrar la coraza de granito.',
     colorMapa: '#8fd8ff',
     posMapa: { x: 52, y: 42 },
     luzLinterna: 1.8,
@@ -384,6 +427,8 @@ export const REGIONES = [
     subtitulo: 'Mar de Cristal · Nivel 15–17',
     nivelMin: 15, nivelMax: 17,
     blueprint: '04-cripta-cristal.blueprint.json',
+    ilustracion: 'region_cripta.webp',
+    introTexto: 'Bajo la luna y los cristales mithril, los guardianes eternos custodian el Mar de Cristal y la Llave del Abismo.',
     colorMapa: '#9d8cff',
     posMapa: { x: 68, y: 26 },
     luzLinterna: 5.5,
@@ -413,6 +458,8 @@ export const REGIONES = [
     subtitulo: 'El Abismo · Nivel 18–20',
     nivelMin: 18, nivelMax: 20,
     blueprint: '05-grieta-kroth.blueprint.json',
+    ilustracion: 'region_abismo.webp',
+    introTexto: 'El cielo arde en ceniza sobre el altar volcánico. Despliega tus alas y sella al Devorador del Abismo para devolver el alba a Valdris.',
     colorMapa: '#ff5d42',
     posMapa: { x: 84, y: 12 },
     luzLinterna: 4.5,

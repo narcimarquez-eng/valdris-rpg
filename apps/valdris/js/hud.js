@@ -1,7 +1,7 @@
 // Valdris: Crónicas del Abismo — HUD, pantalla de título, minimapa, modales (Personaje, Forja+20, Gemas, Alas,
 // Tienda, Crónica/Contratos, Mapa del Reino) y proyección de números de daño.
 import {
-  TRIBUS, CLASES, HABILIDADES, ATRIBUTOS, GEMAS, GRADOS_ROMANOS, ALAS,
+  TRIBUS, CLASES, HABILIDADES, INTRO_COMBATE, ATRIBUTOS, GEMAS, GRADOS_ROMANOS, ALAS,
   REGIONES, REGION_POR_ID, TIENDA, RAREZAS, TECLAS_HABILIDADES,
   infoRefinado, brilloPorRefinado
 } from './datos.js';
@@ -10,6 +10,7 @@ import {
 } from './estado.js';
 import { CAPITULOS, capituloActual } from './historia.js';
 import { OPCIONES, NIVELES } from './calidad.js';
+import { urlIlustracion, DemoHabilidadCanvas } from './cinematica.js';
 
 const CARDINALES = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SO', 225], ['O', 270], ['NO', 315]];
 
@@ -31,6 +32,7 @@ export class HUDValdris {
       <div class="vl-brujula vl-oculto"><div class="vl-cinta"></div></div>
       <div class="vl-der vl-oculto">
         <div class="vl-mini-btns">
+          <button class="vl-ico-btn" data-b="demos" title="Habilidades, demos y guía de combate (H)">🎬</button>
           <button class="vl-ico-btn" data-b="personaje" title="Personaje y Habilidades (P)">🧬 Héroe</button>
           <button class="vl-ico-btn" data-b="forja" title="Forja, Gemas, Alas y Tienda (G)">⚒ Forja</button>
           <button class="vl-ico-btn" data-b="cronica" title="Crónica y Contratos (C)">📜 Crónica</button>
@@ -99,7 +101,8 @@ export class HUDValdris {
       b.addEventListener('click', e => {
         e.stopPropagation();
         const k = b.dataset.b;
-        if (k === 'personaje') this.al.abrirModal && this.al.abrirModal('personaje');
+        if (k === 'demos') this.al.verDemos && this.al.verDemos();
+        else if (k === 'personaje') this.al.abrirModal && this.al.abrirModal('personaje');
         else if (k === 'forja') this.al.abrirModal && this.al.abrirModal('forja');
         else if (k === 'cronica') this.al.abrirModal && this.al.abrirModal('cronica');
         else if (k === 'mapa') this.al.abrirModal && this.al.abrirModal('mapa');
@@ -116,6 +119,7 @@ export class HUDValdris {
     this._tAviso = 0;
     this._tRegion = 0;
     this._logs = [];
+    this._demosActivas = [];
     this.modalAbierto = null;
   }
 
@@ -364,7 +368,15 @@ export class HUDValdris {
   }
 
   // ---- Modales ----
+  _limpiarDemos() {
+    for (const d of this._demosActivas) {
+      try { d.destruir(); } catch {}
+    }
+    this._demosActivas = [];
+  }
+
   cerrarModal() {
+    this._limpiarDemos();
     this.modalAbierto = null;
     this.$.modal.classList.add('vl-oculto');
     this.$.caja.innerHTML = '';
@@ -372,6 +384,7 @@ export class HUDValdris {
   }
 
   _abrirCaja(titulo, cuerpoEl) {
+    this._limpiarDemos();
     this.$.caja.innerHTML = '';
     const head = el('div', 'vl-caja-head', `<h3>${titulo}</h3>`);
     const btnX = el('button', 'vl-btn sec chico', '✕ Cerrar');
@@ -455,72 +468,216 @@ export class HUDValdris {
     this._abrirCaja('Partidas guardadas', wrap);
   }
 
-  abrirPersonaje(p, ops) {
+  abrirPersonaje(p, ops, tabInicial = 'atributos', habInicial = null) {
     this.modalAbierto = 'personaje';
-    const st = calcularStats(p);
+    let tab = tabInicial || 'atributos';
+    let selHab = habInicial && HABILIDADES[habInicial] ? habInicial : (p.barra.q || 'tajo_cruzado');
     const wrap = el('div');
-    const cDef = CLASES[p.clase];
-    wrap.innerHTML = `
-      <div class="vl-grid2">
-        <div class="vl-card-ui">
-          <h5>${cDef.icono} ${p.nombre} — Nv ${p.nivel}</h5>
-          <p>${TRIBUS[p.tribu].nombre} · ${cDef.nombre} · ${ALAS[p.alasGrado].nombre}</p>
-          <p>HP: ${Math.round(p.vida)}/${st.vidaMax} · MP: ${Math.round(p.mana)}/${st.manaMax}</p>
-          <p>ATQ: ${st.ataque} · DEF: ${st.defensa} · CRIT: ${Math.round(st.critico * 100)} % · BLQ: ${Math.round(st.bloqueo * 100)} %</p>
-          <p>Vel: ${st.velocidad.toFixed(1)} m/s · Brillo arma: <b>${st.brilloArma.nombre}</b></p>
+
+    const render = () => {
+      this._limpiarDemos();
+      const st = calcularStats(p);
+      const cDef = CLASES[p.clase];
+      wrap.innerHTML = `
+        <div class="vl-tabs">
+          <button class="vl-tab ${tab === 'atributos' ? 'on' : ''}" data-pt="atributos">🧬 Atributos y Equipo</button>
+          <button class="vl-tab ${tab === 'habilidades' ? 'on' : ''}" data-pt="habilidades">✨ Habilidades y Demos</button>
+          <button class="vl-tab ${tab === 'combate' ? 'on' : ''}" data-pt="combate">⚔️ Guía de Combate</button>
         </div>
-        <div class="vl-card-ui">
-          <h5>Atributos (Puntos: ${p.puntosAttr})</h5>
-          ${Object.values(ATRIBUTOS).map(a => `
+        <div id="vl-pj-body"></div>`;
+      for (const b of wrap.querySelectorAll('[data-pt]')) {
+        b.addEventListener('click', () => { tab = b.dataset.pt; render(); });
+      }
+      const body = wrap.querySelector('#vl-pj-body');
+
+      if (tab === 'atributos') {
+        body.innerHTML = `
+          <div class="vl-grid2">
+            <div class="vl-card-ui">
+              <h5>${cDef.icono} ${p.nombre} — Nv ${p.nivel}</h5>
+              <p>${TRIBUS[p.tribu].nombre} · ${cDef.nombre} · ${ALAS[p.alasGrado].nombre}</p>
+              <p>HP: ${Math.round(p.vida)}/${st.vidaMax} · MP: ${Math.round(p.mana)}/${st.manaMax}</p>
+              <p>ATQ: ${st.ataque} · DEF: ${st.defensa} · CRIT: ${Math.round(st.critico * 100)} % · BLQ: ${Math.round(st.bloqueo * 100)} %</p>
+              <p>Vel: ${st.velocidad.toFixed(1)} m/s · Brillo arma: <b>${st.brilloArma.nombre}</b></p>
+            </div>
+            <div class="vl-card-ui">
+              <h5>Atributos (Puntos: ${p.puntosAttr})</h5>
+              ${Object.values(ATRIBUTOS).map(a => `
+                <div class="vl-row">
+                  <span>${a.icono} ${a.nombre}: <b>${p.atributos[a.id] || 0}/${a.max}</b></span>
+                  <button class="vl-btn chico" data-attr="${a.id}" ${p.puntosAttr <= 0 ? 'disabled' : ''}>+1</button>
+                </div>`).join('')}
+            </div>
+          </div>
+          <h4 style="margin:14px 0 6px;color:var(--oro2)">Equipo e Inventario (${p.inventario.length})</h4>
+          <div class="vl-grid2">
+            ${['arma', 'armadura', 'amuleto'].map(r => {
+              const it = p.equipo[r];
+              if (!it) return '';
+              return `<div class="vl-card-ui sel">
+                <h5>[${r.toUpperCase()}] ${it.nombre} +${it.refinado || 0}</h5>
+                <p style="color:${RAREZAS[it.rareza].color}">${RAREZAS[it.rareza].nombre} · ATQ ${it.ataque} · DEF ${it.defensa} · HP ${it.vida} · Gemas ${(it.gemas || []).length}/${it.huecos}</p>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="vl-grid2" style="margin-top:8px">
+            ${p.inventario.map(it => `
+              <div class="vl-card-ui">
+                <h5 style="color:${RAREZAS[it.rareza].color}">${it.nombre} (Nv ${it.nivel})</h5>
+                <p>${it.ranura.toUpperCase()} · ATQ ${it.ataque} · DEF ${it.defensa} · HP ${it.vida} · MP ${it.mana}</p>
+                <div class="vl-row">
+                  <button class="vl-btn chico" data-eq="${it.id}">Equipar</button>
+                  <button class="vl-btn sec chico" data-sell="${it.id}">Vender (${valorVenta(it)} 💰)</button>
+                </div>
+              </div>`).join('') || '<p style="color:var(--suave);font-size:12px">Tu mochila está vacía. Derrota enemigos y jefes para conseguir botín.</p>'}
+          </div>`;
+        for (const b of body.querySelectorAll('[data-attr]')) b.addEventListener('click', () => { ops.gastarAttr(b.dataset.attr); render(); });
+        for (const b of body.querySelectorAll('[data-eq]')) b.addEventListener('click', () => { ops.equipar(b.dataset.eq); render(); });
+        for (const b of body.querySelectorAll('[data-sell]')) b.addEventListener('click', () => { ops.vender(b.dataset.sell); render(); });
+      } else if (tab === 'habilidades') {
+        const h = HABILIDADES[selHab] || HABILIDADES.tajo_cruzado;
+        const desbl = p.nivel >= h.nivelReq;
+        const nv = p.habNiveles[h.id] || 1;
+        body.innerHTML = `
+          <div class="vl-row" style="margin-bottom:8px">
+            <span style="font-size:12px;color:var(--oro2)">Puntos de habilidad disponibles: <b>${p.puntosHab}</b></span>
+            <span style="font-size:12px;color:var(--suave)">Selecciona una habilidad para ver su demo en vivo</span>
+          </div>
+          <div class="vl-demo-selector" style="margin-bottom:10px">
+            ${Object.values(HABILIDADES).map(x => {
+              const ok = p.nivel >= x.nivelReq;
+              return `<button class="vl-btn ${selHab === x.id ? '' : 'sec'} chico" data-selhab="${x.id}">${x.icono} ${x.nombre}${ok ? '' : ` (N${x.nivelReq})`}</button>`;
+            }).join('')}
+          </div>
+          <div class="vl-demo-panel" style="margin-bottom:12px">
             <div class="vl-row">
-              <span>${a.icono} ${a.nombre}: <b>${p.atributos[a.id] || 0}/${a.max}</b></span>
-              <button class="vl-btn chico" data-attr="${a.id}" ${p.puntosAttr <= 0 ? 'disabled' : ''}>+1</button>
-            </div>`).join('')}
-        </div>
-      </div>
-      <h4 style="margin:14px 0 6px;color:var(--oro2)">Habilidades (Puntos: ${p.puntosHab}) — Asigna a Q / E / Z / V</h4>
-      <div class="vl-grid2">
-        ${Object.values(HABILIDADES).map(h => {
-          const desbl = p.nivel >= h.nivelReq;
-          const nv = p.habNiveles[h.id] || 1;
-          return `<div class="vl-card-ui">
-            <div class="vl-row"><h5>${h.icono} ${h.nombre}</h5><span class="vl-badge">${desbl ? `Nv ${nv}` : `Req Nv ${h.nivelReq}`}</span></div>
-            <p>${h.desc}</p>
+              <h4 style="margin:0;color:var(--oro2);font-size:16px">${h.icono} ${h.nombre}</h4>
+              <span class="vl-badge">${desbl ? `Nivel ${nv}/5 · Desbloqueada` : `Requiere Nivel ${h.nivelReq}`}</span>
+            </div>
+            <div class="vl-demo-grid">
+              <div id="vl-hab-canvas-slot"></div>
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <img class="vl-demo-art" src="${urlIlustracion(h.ilustracion)}" alt="${h.nombre}">
+                <div style="font-size:12px;color:var(--texto)">${h.desc}</div>
+                <div style="font-size:11px;color:var(--suave)">
+                  💧 ${h.mana} MP · ⏱ ${h.cd} s · ⚔ ×${h.mult} · 📏 ${h.rango} m${h.aturde ? ` · 💫 ${h.aturde} s` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="vl-tactica"><b>Consejo táctico:</b> ${h.tactica}</div>
             <div class="vl-row">
-              <button class="vl-btn chico" data-uphab="${h.id}" ${(!desbl || p.puntosHab <= 0 || nv >= 5) ? 'disabled' : ''}>Mejorar</button>
-              <div>${TECLAS_HABILIDADES.map(t => `<button class="vl-btn ${p.barra[t] === h.id ? '' : 'sec'} chico" data-bind="${t}:${h.id}" ${!desbl ? 'disabled' : ''}>${t.toUpperCase()}</button>`).join(' ')}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="vl-btn chico" data-uphab="${h.id}" ${(!desbl || p.puntosHab <= 0 || nv >= 5) ? 'disabled' : ''}>⬆ Mejorar (${nv}/5)</button>
+                <button class="vl-btn sec chico" id="vl-btn-probar">⚡ Probar ahora</button>
+              </div>
+              <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+                <span style="font-size:11px;color:var(--suave)">Asignar:</span>
+                ${TECLAS_HABILIDADES.map(t => `<button class="vl-btn ${p.barra[t] === h.id ? '' : 'sec'} chico" data-bind="${t}:${h.id}" ${!desbl ? 'disabled' : ''}>${t.toUpperCase()}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="vl-grid2">
+            ${Object.values(HABILIDADES).map(x => {
+              const ok = p.nivel >= x.nivelReq;
+              const xNv = p.habNiveles[x.id] || 1;
+              return `<div class="vl-card-ui vl-interact ${selHab === x.id ? 'sel' : ''}" data-selcard="${x.id}" style="cursor:pointer">
+                <div class="vl-row"><h5>${x.icono} ${x.nombre}</h5><span class="vl-badge">${ok ? `Nv ${xNv}` : `Req N${x.nivelReq}`}</span></div>
+                <p>${x.desc}</p>
+              </div>`;
+            }).join('')}
+          </div>`;
+
+        const slot = body.querySelector('#vl-hab-canvas-slot');
+        this._demosActivas.push(new DemoHabilidadCanvas(slot, h.demoTipo, h.ilustracion, h.color));
+
+        for (const b of body.querySelectorAll('[data-selhab]')) b.addEventListener('click', () => { selHab = b.dataset.selhab; render(); });
+        for (const c of body.querySelectorAll('[data-selcard]')) c.addEventListener('click', () => { selHab = c.dataset.selcard; render(); });
+        for (const b of body.querySelectorAll('[data-uphab]')) b.addEventListener('click', () => { ops.mejorarHab(b.dataset.uphab); render(); });
+        for (const b of body.querySelectorAll('[data-bind]')) b.addEventListener('click', () => { const [t, id] = b.dataset.bind.split(':'); ops.asignarHab(t, id); render(); });
+        const bProbar = body.querySelector('#vl-btn-probar');
+        if (bProbar && ops.probarHab) bProbar.addEventListener('click', () => ops.probarHab(h.id));
+      } else {
+        body.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:12px">
+            ${INTRO_COMBATE.map(m => `
+              <div class="vl-demo-panel">
+                <div class="vl-row">
+                  <h4 style="margin:0;color:var(--oro2);font-size:16px">${m.icono} ${m.nombre}</h4>
+                  <span class="vl-badge">Mecánica clave</span>
+                </div>
+                <div class="vl-demo-grid">
+                  <div id="vl-cmb-${m.id}"></div>
+                  <div style="display:flex;flex-direction:column;gap:7px">
+                    <img class="vl-demo-art" src="${urlIlustracion(m.ilustracion)}" alt="${m.nombre}">
+                    <div style="font-size:12px;color:var(--texto)">${m.resumen}</div>
+                  </div>
+                </div>
+                <div class="vl-tactica"><b>Domínalo así:</b> ${m.tactica}</div>
+              </div>`).join('')}
+            <div class="vl-row" style="justify-content:flex-end;gap:8px">
+              <button class="vl-btn sec chico" id="vl-cmb-prologo">🎬 Ver Prólogo</button>
+              <button class="vl-btn chico" id="vl-cmb-habs">✨ Ver Demos de Habilidades</button>
             </div>
           </div>`;
-        }).join('')}
-      </div>
-      <h4 style="margin:14px 0 6px;color:var(--oro2)">Equipo e Inventario (${p.inventario.length})</h4>
-      <div class="vl-grid2">
-        ${['arma', 'armadura', 'amuleto'].map(r => {
-          const it = p.equipo[r];
-          if (!it) return '';
-          return `<div class="vl-card-ui sel">
-            <h5>[${r.toUpperCase()}] ${it.nombre} +${it.refinado || 0}</h5>
-            <p style="color:${RAREZAS[it.rareza].color}">${RAREZAS[it.rareza].nombre} · ATQ ${it.ataque} · DEF ${it.defensa} · HP ${it.vida} · Gemas ${(it.gemas || []).length}/${it.huecos}</p>
-          </div>`;
-        }).join('')}
-      </div>
-      <div class="vl-grid2" style="margin-top:8px">
-        ${p.inventario.map(it => `
-          <div class="vl-card-ui">
-            <h5 style="color:${RAREZAS[it.rareza].color}">${it.nombre} (Nv ${it.nivel})</h5>
-            <p>${it.ranura.toUpperCase()} · ATQ ${it.ataque} · DEF ${it.defensa} · HP ${it.vida} · MP ${it.mana}</p>
-            <div class="vl-row">
-              <button class="vl-btn chico" data-eq="${it.id}">Equipar</button>
-              <button class="vl-btn sec chico" data-sell="${it.id}">Vender (${valorVenta(it)} 💰)</button>
+        for (const m of INTRO_COMBATE) {
+          const slot = body.querySelector(`#vl-cmb-${m.id}`);
+          this._demosActivas.push(new DemoHabilidadCanvas(slot, m.demoTipo, m.ilustracion, m.id === 'parry_contra' ? '#5fd8ff' : '#ffd27a'));
+        }
+        body.querySelector('#vl-cmb-habs').addEventListener('click', () => { tab = 'habilidades'; render(); });
+        const bPr = body.querySelector('#vl-cmb-prologo');
+        if (bPr && ops.verPrologo) bPr.addEventListener('click', () => { this.cerrarModal(); ops.verPrologo(); });
+      }
+    };
+
+    this._abrirCaja('Héroe, Habilidades y Guía de Combate', wrap);
+    render();
+  }
+
+  abrirIntroHabilidad(listaIds, ops, p) {
+    const ids = (listaIds || []).filter(id => HABILIDADES[id]);
+    if (!ids.length) return;
+    this.modalAbierto = 'intro_hab';
+    let sel = ids[0];
+    const wrap = el('div', 'vl-intro-hab');
+    const render = () => {
+      this._limpiarDemos();
+      const h = HABILIDADES[sel];
+      wrap.innerHTML = `
+        <p style="margin:0;color:var(--cian);font-size:13px;font-weight:700">✨ ¡Has desbloqueado ${ids.length > 1 ? 'nuevas habilidades' : 'una nueva habilidad'}!</p>
+        ${ids.length > 1 ? `<div class="vl-demo-selector">${ids.map(id => `<button class="vl-btn ${id === sel ? '' : 'sec'} chico" data-ih="${id}">${HABILIDADES[id].icono} ${HABILIDADES[id].nombre}</button>`).join('')}</div>` : ''}
+        <div class="vl-demo-panel">
+          <div class="vl-row">
+            <h4 style="margin:0;color:var(--oro2);font-size:18px">${h.icono} ${h.nombre}</h4>
+            <span class="vl-badge">Nv ${h.nivelReq} · ${h.mana} MP · CD ${h.cd} s</span>
+          </div>
+          <div class="vl-demo-grid">
+            <div id="vl-ih-slot"></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <img class="vl-demo-art" src="${urlIlustracion(h.ilustracion)}" alt="${h.nombre}">
+              <div style="font-size:13px;color:var(--texto)">${h.desc}</div>
             </div>
-          </div>`).join('') || '<p style="color:var(--suave);font-size:12px">Tu mochila está vacía. Derrota enemigos y jefes para conseguir botín.</p>'}
-      </div>`;
-    for (const b of wrap.querySelectorAll('[data-attr]')) b.addEventListener('click', () => { ops.gastarAttr(b.dataset.attr); this.abrirPersonaje(p, ops); });
-    for (const b of wrap.querySelectorAll('[data-uphab]')) b.addEventListener('click', () => { ops.mejorarHab(b.dataset.uphab); this.abrirPersonaje(p, ops); });
-    for (const b of wrap.querySelectorAll('[data-bind]')) b.addEventListener('click', () => { const [t, id] = b.dataset.bind.split(':'); ops.asignarHab(t, id); this.abrirPersonaje(p, ops); });
-    for (const b of wrap.querySelectorAll('[data-eq]')) b.addEventListener('click', () => { ops.equipar(b.dataset.eq); this.abrirPersonaje(p, ops); });
-    for (const b of wrap.querySelectorAll('[data-sell]')) b.addEventListener('click', () => { ops.vender(b.dataset.sell); this.abrirPersonaje(p, ops); });
-    this._abrirCaja('Héroe, Atributos, Habilidades y Equipo', wrap);
+          </div>
+          <div class="vl-tactica"><b>Consejo táctico:</b> ${h.tactica}</div>
+          <div class="vl-row">
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+              <span style="font-size:11px;color:var(--suave)">Asignar a tecla:</span>
+              ${TECLAS_HABILIDADES.map(t => `<button class="vl-btn ${p && p.barra[t] === h.id ? '' : 'sec'} chico" data-ib="${t}:${h.id}">${t.toUpperCase()}</button>`).join('')}
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="vl-btn sec chico" id="vl-ih-probar">⚡ Probar ahora</button>
+              <button class="vl-btn chico" id="vl-ih-ok">¡Entendido!</button>
+            </div>
+          </div>
+        </div>`;
+      const slot = wrap.querySelector('#vl-ih-slot');
+      this._demosActivas.push(new DemoHabilidadCanvas(slot, h.demoTipo, h.ilustracion, h.color));
+      for (const b of wrap.querySelectorAll('[data-ih]')) b.addEventListener('click', () => { sel = b.dataset.ih; render(); });
+      for (const b of wrap.querySelectorAll('[data-ib]')) b.addEventListener('click', () => { const [t, id] = b.dataset.ib.split(':'); ops.asignarHab && ops.asignarHab(t, id); render(); });
+      wrap.querySelector('#vl-ih-probar').addEventListener('click', () => ops.probarHab && ops.probarHab(h.id));
+      wrap.querySelector('#vl-ih-ok').addEventListener('click', () => this.cerrarModal());
+    };
+    this._abrirCaja('¡Nueva Habilidad Desbloqueada!', wrap);
+    render();
   }
 
   abrirForja(p, ops, tabInicial = 'refinar') {
@@ -643,6 +800,10 @@ export class HUDValdris {
     const hoy = new Date().toISOString().slice(0, 10);
     const yaHoy = p.diario.ultimoDia === hoy;
     wrap.innerHTML = `
+      <div class="vl-row" style="margin-bottom:10px">
+        <span style="font-size:12px;color:var(--suave)">Repasa las escenas ilustradas de tu aventura en Valdris.</span>
+        <button class="vl-btn sec chico" id="vl-cr-prologo">🎬 Ver Prólogo</button>
+      </div>
       <div class="vl-card-ui sel" style="margin-bottom:12px">
         <div class="vl-row">
           <div><h5>🎁 Cofre Diario (Racha: ${p.diario.racha} días)</h5><p>Oro, Piedras de Forja, Pociones y Fragmentos de Grieta.</p></div>
@@ -662,24 +823,57 @@ export class HUDValdris {
         }).join('')}
       </div>
       <h4 style="margin:6px 0;color:var(--oro2)">Campaña de 16 Capítulos</h4>
-      <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;flex-direction:column;gap:8px">
         ${CAPITULOS.map((c, i) => {
           const hecho = i < p.historia.paso || p.historia.completada;
           const act = i === p.historia.paso && !p.historia.completada;
-          return `<div class="vl-card-ui ${act ? 'sel' : ''}">
-            <div class="vl-row"><h5>Cap. ${i + 1}: ${c.titulo}</h5><span class="vl-badge">${hecho ? '✓ Completado' : act ? `Activo (${p.historia.progreso}/${c.meta})` : REGION_POR_ID[c.region].nombre}</span></div>
-            <p>${hecho ? c.cierre : c.encargo}</p>
+          const img = c.ilustracion || (REGION_POR_ID[c.region] && REGION_POR_ID[c.region].ilustracion) || 'prologo_grieta.webp';
+          return `<div class="vl-cap-card ${act ? 'sel' : ''}">
+            <div class="vl-cap-thumb">
+              <img src="${urlIlustracion(img)}" alt="${c.titulo}" loading="lazy">
+              ${c.hito ? '<span class="vl-cap-hito">★ HITO</span>' : ''}
+            </div>
+            <div class="vl-cap-body">
+              <div class="vl-row">
+                <h5>Cap. ${i + 1}: ${c.titulo}</h5>
+                <span class="vl-badge">${hecho ? '✓ Completado' : act ? `Activo (${p.historia.progreso}/${c.meta})` : REGION_POR_ID[c.region].nombre}</span>
+              </div>
+              <p>${hecho ? c.cierre : c.encargo}</p>
+              ${(hecho || act) && ops.verEscena ? `<div style="margin-top:2px"><button class="vl-btn sec chico" data-esc="${i}">🎬 Ver escena</button></div>` : ''}
+            </div>
           </div>`;
         }).join('')}
       </div>`;
+    const bPr = wrap.querySelector('#vl-cr-prologo');
+    if (bPr && ops.verPrologo) bPr.addEventListener('click', () => { this.cerrarModal(); ops.verPrologo(); });
     wrap.querySelector('#vl-diario').addEventListener('click', () => { ops.reclamarDiario(); this.abrirCronica(p, ops); });
     for (const b of wrap.querySelectorAll('[data-ctr]')) b.addEventListener('click', () => { ops.reclamarContrato(b.dataset.ctr); this.abrirCronica(p, ops); });
+    for (const b of wrap.querySelectorAll('[data-esc]')) b.addEventListener('click', () => ops.verEscena(Number(b.dataset.esc)));
     this._abrirCaja('Crónica, Contratos y Cofre Diario', wrap);
   }
 
   abrirMapa(p, ops) {
     this.modalAbierto = 'mapa';
     const wrap = el('div');
+    let regSel = REGION_POR_ID[p.regionActual] || REGIONES[0];
+    const renderPreview = r => {
+      const box = wrap.querySelector('#vl-mapa-prev');
+      if (!box || !r) return;
+      const desbl = p.regionesDesbloqueadas.includes(r.id);
+      const actual = p.regionActual === r.id;
+      box.innerHTML = `
+        <img src="${urlIlustracion(r.ilustracion)}" alt="${r.nombre}">
+        <div>
+          <div class="vl-row">
+            <h5>${r.orden}. ${r.nombre}</h5>
+            <span class="vl-badge">Nv ${r.nivelMin}–${r.nivelMax}${actual ? ' · Aquí' : desbl ? '' : ' · Bloqueada'}</span>
+          </div>
+          <p>${r.introTexto || r.subtitulo}</p>
+          ${desbl && !actual ? `<button class="vl-btn chico" id="vl-mapa-ir" style="margin-top:7px">🌀 Viajar a ${r.nombre}</button>` : ''}
+        </div>`;
+      const btnIr = box.querySelector('#vl-mapa-ir');
+      if (btnIr) btnIr.addEventListener('click', () => { this.cerrarModal(); ops.viajar(r.id); });
+    };
     wrap.innerHTML = `<div class="vl-mapa-reino">
       ${REGIONES.map(r => {
         const bloq = !p.regionesDesbloqueadas.includes(r.id);
@@ -689,11 +883,16 @@ export class HUDValdris {
         </button>`;
       }).join('')}
     </div>
+    <div class="vl-mapa-preview" id="vl-mapa-prev"></div>
     <p style="font-size:12px;color:var(--suave);margin-top:8px">Derrota al jefe regional para desbloquear la siguiente región del reino (o edita cualquier mapa en Mundos 2.0).</p>`;
     for (const b of wrap.querySelectorAll('[data-reg]')) {
+      const rObj = REGION_POR_ID[b.dataset.reg];
+      b.addEventListener('mouseenter', () => { regSel = rObj; renderPreview(regSel); });
+      b.addEventListener('focus', () => { regSel = rObj; renderPreview(regSel); });
       b.addEventListener('click', () => { this.cerrarModal(); ops.viajar(b.dataset.reg); });
     }
     this._abrirCaja('Mapa del Reino de Valdris (Viaje Rápido)', wrap);
+    renderPreview(regSel);
   }
 
   abrirPausa(calPref, ops) {
@@ -713,9 +912,9 @@ export class HUDValdris {
       <h4 style="margin:14px 0 6px;color:var(--oro2)">Controles</h4>
       <p style="font-size:12px;color:var(--suave);line-height:1.6">
         <b>WASD</b> moverse · <b>Shift</b> correr · <b>Espacio</b> saltar / atacar · <b>Alt</b> esquivar ·
-        <b>Clic izq.</b> combo · <b>Clic der.</b> defender / parry · <b>Q E Z V</b> habilidades ·
+        <b>Clic izq. / J</b> combo · <b>Clic der.</b> defender / parry · <b>Q E Z V</b> habilidades ·
         <b>1 / 2</b> pociones · <b>E</b> interactuar (NPC, portal, cofre, hoguera, grieta) · <b>K</b> caza automática ·
-        <b>P</b> héroe · <b>G</b> forja · <b>C</b> crónica · <b>M</b> mapa · <b>F</b> 1.ª/3.ª persona.
+        <b>P</b> héroe · <b>H</b> demos de habilidades · <b>G</b> forja · <b>C</b> crónica · <b>M</b> mapa · <b>F</b> 1.ª/3.ª persona.
       </p>
       <div style="margin-top:14px;display:flex;justify-content:flex-end">
         <button class="vl-btn peligro chico" id="vp-salir">Volver al título</button>
@@ -729,6 +928,7 @@ export class HUDValdris {
   }
 
   destruir() {
+    this._limpiarDemos();
     this.raiz.remove();
   }
 }

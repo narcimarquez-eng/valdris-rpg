@@ -122,6 +122,40 @@ export class AudioValdris {
     this._ruidoFiltrado(400, 0.12, 0.12, 1);
   }
 
+  acordeCinematica(ambiente = 'brasas') {
+    if (!this.ctx || this.silencio) return;
+    const acordes = {
+      abismo: [110, 130.8, 164.8, 207.7],
+      arcano: [196, 246.9, 293.7, 392],
+      nieve: [220, 261.6, 329.6, 440],
+      brasas: [146.8, 174.6, 220, 293.7]
+    };
+    const notas = acordes[ambiente] || acordes.brasas;
+    const t = this.ctx.currentTime;
+    const filtro = this.ctx.createBiquadFilter();
+    filtro.type = 'lowpass';
+    filtro.frequency.setValueAtTime(ambiente === 'abismo' ? 460 : ambiente === 'nieve' ? 980 : 720, t);
+    filtro.Q.value = 1.1;
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, t);
+    bus.gain.linearRampToValueAtTime(0.28, t + 0.55);
+    bus.gain.exponentialRampToValueAtTime(0.0001, t + 3.6);
+    filtro.connect(bus);
+    bus.connect(this.master);
+    notas.forEach((f, i) => {
+      const o = this.ctx.createOscillator();
+      o.type = i === 0 ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(f, t + i * 0.08);
+      o.frequency.exponentialRampToValueAtTime(f * (ambiente === 'abismo' ? 0.985 : 1.005), t + 3.4);
+      const g = this.ctx.createGain();
+      g.gain.value = i === 0 ? 0.24 : 0.16;
+      o.connect(g);
+      g.connect(filtro);
+      o.start(t + i * 0.08);
+      o.stop(t + 3.7);
+    });
+  }
+
   destruir() {
     if (this.ctx) { this.ctx.close().catch(() => {}); this.ctx = null; }
   }

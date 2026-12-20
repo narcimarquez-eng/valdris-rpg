@@ -13,7 +13,8 @@ import {
   usarPocionVida, usarPocionMana, descansar, aplicarMuerte,
   leerRanuras, guardarRanura, borrarRanura, serializarPartida, deserializarPartida
 } from './estado.js';
-import { registrarEventoHistoria, reclamarContrato, reclamarCofreDiario } from './historia.js';
+import { registrarEventoHistoria, reclamarContrato, reclamarCofreDiario, ESCENAS_PROLOGO, ESCENA_VICTORIA, CAPITULOS } from './historia.js';
+import { ReproductorCinematica } from './cinematica.js';
 import { cargarModelo, cargarModelosRegion, obtenerModeloCache } from './modelos.js';
 import { JugadorValdris, CamaraRPG } from './jugador.js';
 import { GestorEnemigos } from './enemigos.js';
@@ -37,7 +38,7 @@ export class JuegoValdris {
     this.camara = mundo.camara;
     this.renderer = mundo.renderer;
 
-    this.estado = 'titulo'; // titulo | juego | pausa | cargando
+    this.estado = 'titulo'; // titulo | juego | pausa | cargando | cinematica
     this.ahora = 0;
     this.ranura = 0;
     this.partida = null;
@@ -57,9 +58,11 @@ export class JuegoValdris {
     this._ultRaton = { x: 0, y: 0 };
 
     this.audio = new AudioValdris();
+    this.cinematica = new ReproductorCinematica();
     this.vfx = new VFXValdris(this.scene, (x, z) => this.alturaEn(x, z));
     this.hud = new HUDValdris({
-      abrirModal: t => this._abrirModal(t),
+      abrirModal: (t, tab) => this._abrirModal(t, tab),
+      verDemos: () => this._abrirModal('personaje', 'habilidades'),
       alCerrarModal: () => { if (this.estado === 'pausa') this.estado = 'juego'; },
       alternarAuto: () => this.alternarAuto(),
       alternarMute: () => this.alternarMute(),
@@ -132,6 +135,11 @@ export class JuegoValdris {
       )
     });
     botones.push({
+      texto: '🎬 Ver Prólogo',
+      sec: true,
+      accion: () => this.verPrologo()
+    });
+    botones.push({
       texto: '📂 Partidas',
       sec: true,
       accion: () => this.hud.abrirPartidas(
@@ -148,6 +156,101 @@ export class JuegoValdris {
     this.hud.mostrarTitulo(botones);
   }
 
+  _ambienteRegion(regionId) {
+    if (regionId === 'cumbres') return 'nieve';
+    if (regionId === 'cripta') return 'arcano';
+    if (regionId === 'abismo') return 'abismo';
+    return 'brasas';
+  }
+
+  verPrologo(alTerminar) {
+    this.audio.iniciar();
+    const prev = (this.estado === 'cargando' || this.estado === 'pausa') ? 'juego' : this.estado;
+    if (this.hud.modalAbierto) this.hud.cerrarModal();
+    this.estado = 'cinematica';
+    this.cinematica.reproducir(ESCENAS_PROLOGO, {
+      audio: this.audio,
+      alTerminar: () => {
+        if (this.estado === 'cinematica') this.estado = prev;
+        if (this.partida && !this.partida.prologoVisto) {
+          this.partida.prologoVisto = true;
+          guardarRanura(this.ranura, this.partida);
+        }
+        alTerminar && alTerminar();
+      }
+    });
+  }
+
+  verEscenaCapitulo(idx) {
+    const cap = CAPITULOS[idx];
+    if (!cap) return;
+    this.audio.iniciar();
+    const prev = this.estado === 'pausa' ? 'juego' : this.estado;
+    const reg = REGION_POR_ID[cap.region];
+    const hecho = this.partida && (idx < this.partida.historia.paso || this.partida.historia.completada);
+    const escena = {
+      id: cap.id,
+      titulo: `Capítulo ${idx + 1}: ${cap.titulo}`,
+      subtitulo: `${reg ? reg.nombre : ''} · ${cap.npc}`,
+      ilustracion: cap.ilustracion || (reg && reg.ilustracion) || 'prologo_grieta.webp',
+      ambiente: this._ambienteRegion(cap.region),
+      texto: hecho ? cap.cierre : cap.encargo
+    };
+    this.hud.cerrarModal();
+    this.estado = 'cinematica';
+    this.cinematica.reproducir([escena], {
+      audio: this.audio,
+      alTerminar: () => { if (this.estado === 'cinematica') this.estado = prev; }
+    });
+  }
+
+  verVictoria() {
+    this.audio.iniciar();
+    this.estado = 'cinematica';
+    this.cinematica.reproducir(ESCENA_VICTORIA, {
+      audio: this.audio,
+      alTerminar: () => { if (this.estado === 'cinematica') this.estado = 'juego'; }
+    });
+  }
+
+  verDemoHabilidad(id) {
+    if (!this.partida || !HABILIDADES[id]) return;
+    this._abrirModal('personaje', 'habilidades', id);
+  }
+
+  probarHabilidad(id) {
+    const h = HABILIDADES[id];
+    if (!h || !this.partida || !this.jugador) return;
+    this.hud.cerrarModal();
+    this.estado = 'juego';
+    const tecla = TECLAS_HABILIDADES.find(t => this.partida.barra[t] === id);
+    if (tecla && this.partida.nivel >= h.nivelReq && (this.cds[id] || 0) <= 0 && this.partida.mana >= h.mana) {
+      this.usarHabilidad(tecla);
+      this.hud.avisar(`⚡ ${h.nombre}`);
+      return;
+    }
+    // Vista previa visual segura sin coste ni daño (útil para habilidades aún bloqueadas o en CD)
+    this.audio.iniciar();
+    this.jugador.habilidadAnim = 0.55;
+    if (this.jugador.anim) this.jugador.anim.reproducir(h.anim, { unaVez: true, reiniciar: true, fundido: 0.08, velocidad: 1.25 });
+    if (h.tipo === 'proyectil') {
+      const f = this.jugador.adelante();
+      this.vfx.pilar(this.jugador.pos.x + f.x * 5, this.jugador.pos.z + f.z * 5, 0.9, 6, h.color, 0.45);
+      this.audio.hechizo();
+    } else if (h.tipo === 'area') {
+      this.vfx.onda(this.jugador.pos.x, this.jugador.pos.z, h.rango, h.color, 0.6);
+      if (h.id === 'sentencia_abismo') this.vfx.pilar(this.jugador.pos.x, this.jugador.pos.z, 3.0, 26, h.color, 1.0);
+      this.audio.hechizo();
+    } else if (h.tipo === 'embestida') {
+      this.vfx.onda(this.jugador.pos.x, this.jugador.pos.z, 4.2, h.color, 0.45);
+      this.audio.tajo(true);
+    } else {
+      this.vfx.arcoTajo(this.jugador.pos.x, this.jugador.pos.y, this.jugador.pos.z, this.jugador.yaw, h.rango, h.color, 0.35);
+      this.audio.tajo(true);
+    }
+    this.hud.avisar(`Vista previa de ${h.nombre}${this.partida.nivel < h.nivelReq ? ` (desbloquea en Nv ${h.nivelReq})` : ''}`);
+  }
+
   async iniciarNueva(datos) {
     this.audio.iniciar();
     this.hud.cerrarModal();
@@ -157,6 +260,9 @@ export class JuegoValdris {
     this.partida = crearPartida(datos);
     guardarRanura(this.ranura, this.partida);
     await this._entrarAlJuego();
+    if (!this.partida.prologoVisto) {
+      this.verPrologo();
+    }
   }
 
   async cargarPartida(idx) {
@@ -253,8 +359,33 @@ export class JuegoValdris {
     this.grieta = { activa: false, oleada: 0, proxEn: 120, enemigos: [] };
     this.hud.anunciarRegion(reg);
     this._procesarHistoria({ tipo: 'visitar', region: reg.id });
+
+    if (!esCargaInicial && !this.partida.regionesVistas.includes(reg.id) && reg.ilustracion) {
+      this.partida.regionesVistas.push(reg.id);
+      guardarRanura(this.ranura, this.partida);
+      this.estado = 'cinematica';
+      this.cinematica.reproducir([{
+        id: 'reg_' + reg.id,
+        titulo: reg.nombre,
+        subtitulo: reg.subtitulo,
+        ilustracion: reg.ilustracion,
+        ambiente: this._ambienteRegion(reg.id),
+        texto: reg.introTexto || reg.subtitulo
+      }], {
+        audio: this.audio,
+        alTerminar: () => {
+          if (this.estado === 'cinematica') {
+            this.estado = 'juego';
+            this._presentarHabilidadesNuevas();
+          }
+        }
+      });
+      return;
+    }
+
     guardarRanura(this.ranura, this.partida);
     this.estado = prevEstado === 'cargando' ? 'juego' : 'juego';
+    if (!esCargaInicial) this._presentarHabilidadesNuevas();
   }
 
   _procesarHistoria(evento) {
@@ -272,7 +403,24 @@ export class JuegoValdris {
       }
       if (cap.recompensa && cap.recompensa.victoriaFinal) {
         this.hud.avisar('🏆 ¡HAS SELLADO LA GRIETA DE KROTH! ¡LEYENDA DE VALDRIS!');
+        this.verVictoria();
       }
+    }
+  }
+
+  _presentarHabilidadesNuevas() {
+    if (!this.partida || this.estado !== 'juego') return;
+    const nuevas = Object.values(HABILIDADES)
+      .filter(h => this.partida.nivel >= h.nivelReq && !this.partida.habsPresentadas.includes(h.id))
+      .map(h => h.id);
+    if (nuevas.length > 0) {
+      this.partida.habsPresentadas.push(...nuevas);
+      guardarRanura(this.ranura, this.partida);
+      this.estado = 'pausa';
+      this.hud.abrirIntroHabilidad(nuevas, {
+        asignarHab: (t, h) => asignarHabilidadBarra(this.partida, t, h),
+        probarHab: id => this.probarHabilidad(id)
+      }, this.partida);
     }
   }
 
@@ -284,6 +432,7 @@ export class JuegoValdris {
       this.vfx.pilar(this.jugador.pos.x, this.jugador.pos.z, 2.0, 20, '#ffe17a', 1.2);
       this.hud.avisar(`⬆ ¡Nivel ${r.nivel}! (+3 Atributos, +1 Habilidad)`);
       this.hud.log(`⬆ Subiste al nivel ${r.nivel}`);
+      this._presentarHabilidadesNuevas();
     }
   }
 
@@ -641,9 +790,10 @@ export class JuegoValdris {
     }
   }
 
-  _abrirModal(tipo, tab = 'refinar') {
+  _abrirModal(tipo, tab = null, habId = null) {
     if (!this.partida && tipo !== 'pausa') return;
-    if (this.hud.modalAbierto === tipo) { this.hud.cerrarModal(); return; }
+    if (this.estado === 'cinematica') return;
+    if (this.hud.modalAbierto === tipo && !tab && !habId) { this.hud.cerrarModal(); return; }
     this.estado = 'pausa';
     if (tipo === 'personaje') {
       this.hud.abrirPersonaje(this.partida, {
@@ -651,8 +801,10 @@ export class JuegoValdris {
         mejorarHab: h => mejorarHabilidad(this.partida, h),
         asignarHab: (t, h) => asignarHabilidadBarra(this.partida, t, h),
         equipar: id => { equiparObjeto(this.partida, id); this.recalcularStats(); },
-        vender: id => { const r = venderObjeto(this.partida, id); if (r.ok) this.hud.avisar(`+${r.oro} oro`); }
-      });
+        vender: id => { const r = venderObjeto(this.partida, id); if (r.ok) this.hud.avisar(`+${r.oro} oro`); },
+        probarHab: id => this.probarHabilidad(id),
+        verPrologo: () => this.verPrologo()
+      }, tab || 'atributos', habId);
     } else if (tipo === 'forja') {
       this.hud.abrirForja(this.partida, {
         refinar: (ranura, usarAm) => {
@@ -695,7 +847,7 @@ export class JuegoValdris {
           const r = venderSobrantes(this.partida);
           this.hud.avisar(`Vendidos ${r.cantidad} objetos (+${r.oro} oro)`);
         }
-      }, tab);
+      }, tab || 'refinar');
     } else if (tipo === 'cronica') {
       this.hud.abrirCronica(this.partida, {
         reclamarDiario: () => {
@@ -707,7 +859,9 @@ export class JuegoValdris {
           const r = reclamarContrato(this.partida, rid);
           this.hud.avisar(r.ok ? `Contrato cobrado: +${r.oro} oro` : r.motivo);
           if (r.ok) this._sumarXP(r.xp);
-        }
+        },
+        verPrologo: () => this.verPrologo(),
+        verEscena: idx => this.verEscenaCapitulo(idx)
       });
     } else if (tipo === 'mapa') {
       this.hud.abrirMapa(this.partida, { viajar: id => this.viajarARegion(id) });
@@ -748,10 +902,12 @@ export class JuegoValdris {
       if (e.target.tagName === 'INPUT') return;
       const k = e.code;
       this.teclas.add(k);
+      if (this.estado === 'cinematica') return;
       if (this.estado === 'pausa' && k === 'Escape') { this.hud.cerrarModal(); return; }
       if (this.estado !== 'juego') return;
 
       if (k === 'KeyP') this._abrirModal('personaje');
+      else if (k === 'KeyH') this._abrirModal('personaje', 'habilidades');
       else if (k === 'KeyG') this._abrirModal('forja');
       else if (k === 'KeyC') this._abrirModal('cronica');
       else if (k === 'KeyM') this._abrirModal('mapa');
@@ -830,7 +986,7 @@ export class JuegoValdris {
       return;
     }
 
-    if (this.estado !== 'juego' || !this.partida) return;
+    if (this.estado === 'cinematica' || this.estado !== 'juego' || !this.partida) return;
 
     if (this.hitStop > 0) { this.hitStop -= dt; return; }
 

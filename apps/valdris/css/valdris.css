@@ -272,3 +272,136 @@
   .vl-minimapa-wrap { width: 112px; height: 112px; }
   .vl-mision { width: min(210px, 46vw); font-size: 11px; }
 }
+
+/* ---- Reproductor de cinemáticas ilustradas ---- */
+#vl-cine {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(5, 6, 10, 0.96);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; pointer-events: auto;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif; color: var(--texto);
+}
+.vl-cine-marco {
+  position: relative; width: min(1120px, 100%); aspect-ratio: 16 / 9; max-height: calc(100vh - 32px);
+  border-radius: 14px; overflow: hidden; border: 1px solid rgba(212, 168, 79, 0.45);
+  background: #07090e; box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
+}
+.vl-cine-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform-origin: center center; filter: saturate(1.06) contrast(1.04);
+}
+.vl-cine-img.ken-a { animation: vlKenA 9s ease-out forwards; }
+.vl-cine-img.ken-b { animation: vlKenB 9s ease-out forwards; }
+@keyframes vlKenA {
+  from { transform: scale(1.02) translate(0%, 0%); }
+  to { transform: scale(1.13) translate(-1.8%, -1.2%); }
+}
+@keyframes vlKenB {
+  from { transform: scale(1.12) translate(1.8%, -0.8%); }
+  to { transform: scale(1.02) translate(-0.8%, 0.6%); }
+}
+.vl-cine-grad {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6,8,12,0.7) 0%, rgba(6,8,12,0.08) 26%, rgba(6,8,12,0.18) 54%, rgba(6,8,12,0.92) 86%, rgba(6,8,12,0.98) 100%),
+    radial-gradient(circle at 50% 45%, transparent 52%, rgba(0,0,0,0.55) 100%);
+}
+.vl-cine-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vl-cine-barras i, .vl-cine-barras b {
+  position: absolute; left: 0; right: 0; height: 7%; background: rgba(0, 0, 0, 0.72); pointer-events: none;
+}
+.vl-cine-barras i { top: 0; }
+.vl-cine-barras b { bottom: 0; height: 6%; }
+.vl-cine-top {
+  position: absolute; top: 14px; left: 18px; right: 18px; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.vl-cine-pasos { display: flex; gap: 6px; align-items: center; flex: 1; max-width: 340px; }
+.vl-cine-pasos span {
+  flex: 1; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.24); transition: background 0.25s;
+}
+.vl-cine-pasos span.hecho { background: rgba(212, 168, 79, 0.65); }
+.vl-cine-pasos span.on { background: var(--oro2); box-shadow: 0 0 8px rgba(255, 224, 138, 0.8); }
+.vl-cine-texto {
+  position: absolute; left: 26px; right: 26px; bottom: 20px; z-index: 3;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.vl-cine-sub { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cian); font-weight: 700; text-shadow: 0 2px 6px #000; }
+.vl-cine-tit { margin: 0; font-size: clamp(22px, 3.2vw, 38px); color: var(--oro2); text-shadow: 0 3px 16px rgba(0,0,0,0.95); letter-spacing: 0.04em; }
+.vl-cine-p { margin: 0; max-width: 780px; font-size: clamp(13px, 1.55vw, 16px); line-height: 1.5; color: #f2ecde; text-shadow: 0 2px 8px #000; min-height: 2.8em; }
+.vl-cine-progreso { width: 100%; height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); overflow: hidden; margin-top: 4px; }
+.vl-cine-progreso i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--oro), var(--oro2), var(--cian)); }
+.vl-cine-controles { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+
+/* ---- Panel de demos animadas de habilidades ---- */
+.vl-demo-panel {
+  background: #141925; border: 1px solid var(--borde); border-radius: 12px;
+  padding: 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.vl-demo-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; align-items: stretch; }
+.vl-demo-canvas-wrap {
+  position: relative; width: 100%; aspect-ratio: 480 / 216; border-radius: 10px;
+  overflow: hidden; border: 1px solid rgba(255, 224, 138, 0.35); background: #0a0d14;
+}
+.vl-demo-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+.vl-demo-live {
+  position: absolute; top: 7px; left: 8px; padding: 2px 8px; border-radius: 99px;
+  background: rgba(12, 16, 24, 0.85); border: 1px solid rgba(255, 92, 92, 0.65);
+  color: #ff9a9a; font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
+}
+.vl-demo-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0, 0, 0, 0.55);
+}
+.vl-demo-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--oro), var(--cian)); }
+.vl-demo-art {
+  width: 100%; aspect-ratio: 16 / 9; border-radius: 9px; object-fit: cover;
+  border: 1px solid var(--borde-s); display: block;
+}
+.vl-demo-selector {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.vl-tactica {
+  padding: 8px 10px; border-radius: 8px; background: rgba(95, 216, 255, 0.08);
+  border-left: 3px solid var(--cian); font-size: 12px; color: #d8f2ff; line-height: 1.45;
+}
+.vl-intro-hab { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- Tarjetas de capítulos con miniatura 16:9 ---- */
+.vl-cap-card {
+  display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: center;
+  background: #171c27; border: 1px solid var(--borde-s); border-radius: 10px; padding: 9px;
+}
+.vl-cap-card.sel { border-color: var(--oro2); background: rgba(212, 168, 79, 0.12); }
+.vl-cap-thumb {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14); background: #0d1017;
+}
+.vl-cap-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vl-cap-hito {
+  position: absolute; top: 4px; left: 4px; padding: 1px 6px; border-radius: 99px;
+  background: rgba(12, 15, 22, 0.85); color: var(--oro2); border: 1px solid var(--oro);
+  font-size: 9px; font-weight: 800; letter-spacing: 0.06em;
+}
+.vl-cap-body { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.vl-cap-body h5 { margin: 0; color: var(--oro2); font-size: 14px; }
+.vl-cap-body p { margin: 0; color: var(--suave); line-height: 1.4; }
+
+/* ---- Vista previa ilustrada en Mapa del Reino ---- */
+.vl-mapa-preview {
+  display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: center;
+  margin-top: 10px; padding: 10px; border-radius: 10px;
+  background: #161b26; border: 1px solid var(--borde);
+}
+.vl-mapa-preview img {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px;
+  border: 1px solid var(--borde-s); display: block;
+}
+.vl-mapa-preview h5 { margin: 0 0 4px; color: var(--oro2); font-size: 14px; }
+.vl-mapa-preview p { margin: 0; font-size: 12px; color: var(--suave); line-height: 1.4; }
+
+@media (max-width: 720px) {
+  .vl-demo-grid, .vl-cap-card, .vl-mapa-preview { grid-template-columns: 1fr; }
+  .vl-cine-texto { left: 14px; right: 14px; bottom: 12px; }
+  .vl-cine-marco { aspect-ratio: auto; min-height: 68vh; }
+}
+
