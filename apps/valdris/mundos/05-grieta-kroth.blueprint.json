@@ -1,0 +1,57 @@
+{
+  "name": "Grieta de Kroth — El Abismo",
+  "size": 512,
+  "res": 193,
+  "biome": "volcanico",
+  "skyboxPreset": "dynamic_mist",
+  "rockStyle": "obsidian",
+  "atmosphere": {
+    "timeOfDay": 17.6,
+    "sunAzimuth": 250,
+    "exposure": 1.14,
+    "sunIntensity": 1.15,
+    "ambientLight": 1.25,
+    "fogDensity": 0.24,
+    "clouds": 0.85,
+    "weather": "ash"
+  },
+  "terrain": {
+    "preset": "plains",
+    "seed": 505,
+    "reliefScale": 0.9,
+    "zones": [
+      { "mode": "flatten", "pos": { "x": 0, "z": 165 }, "radius": 44, "height": 4 },
+      { "mode": "plateau", "pos": { "x": 0, "z": -135 }, "radius": 68, "height": 14, "talud": 0.38, "irregular": 0.08 },
+      { "mode": "ramp", "pos": { "x": 0, "z": -38 }, "to": { "x": 0, "z": -88 }, "width": 18 }
+    ]
+  },
+  "pois": [
+    { "id": "inicio", "type": "spawn", "pos": { "x": 0, "z": 162 }, "scale": 1, "rotation": -180 },
+    { "id": "portal_cripta", "type": "portal", "pos": { "x": 0, "z": 182 }, "scale": 1.15, "rotation": 0, "props": { "color": "#7b8cff", "canal": "cripta" } },
+    { "id": "hoguera_abismo", "type": "campfire", "pos": { "x": 14, "z": 152 }, "scale": 1.05, "rotation": -25 },
+    { "id": "arco_abismo", "type": "stone_arch", "style": "ruined", "pos": { "x": 0, "z": -34 }, "scale": 1.45, "rotation": 0 },
+    { "id": "guardian_oeste", "type": "guardian_statue", "pos": { "x": -24, "z": -28 }, "scale": 1.35, "rotation": 20 },
+    { "id": "guardian_este", "type": "guardian_statue", "pos": { "x": 24, "z": -28 }, "scale": 1.35, "rotation": -20 },
+    { "id": "lava_1", "type": "lava_vent", "pos": { "x": -62, "z": 58 }, "scale": 1.2, "rotation": 30 },
+    { "id": "lava_2", "type": "lava_vent", "pos": { "x": 64, "z": 46 }, "scale": 1.2, "rotation": -35 },
+    { "id": "lava_3", "type": "lava_vent", "pos": { "x": -56, "z": -128 }, "scale": 1.15, "rotation": 10 },
+    { "id": "lava_4", "type": "lava_vent", "pos": { "x": 58, "z": -128 }, "scale": 1.15, "rotation": -15 },
+    { "id": "cristal_1", "type": "crystals", "pos": { "x": -48, "z": 18 }, "scale": 1.3, "rotation": 20, "props": { "color": "rubi", "tam": 1.8, "cantidad": 9, "luz": true } },
+    { "id": "cristal_2", "type": "crystals", "pos": { "x": 52, "z": -4 }, "scale": 1.3, "rotation": -50, "props": { "color": "amatista", "tam": 1.8, "cantidad": 9, "luz": true } },
+    { "id": "cristal_3", "type": "crystals", "pos": { "x": 0, "z": -192 }, "scale": 1.35, "rotation": 0, "props": { "color": "rubi", "tam": 1.9, "cantidad": 11, "luz": true } },
+    { "id": "afloramiento_1", "type": "outcrop", "pos": { "x": -118, "z": 6 }, "scale": 1.2, "rotation": 70, "props": { "roca": "granito", "forma": "pared", "tam": 2 } },
+    { "id": "afloramiento_2", "type": "outcrop", "pos": { "x": 118, "z": -6 }, "scale": 1.2, "rotation": -70, "props": { "roca": "granito", "forma": "pared", "tam": 2 } },
+    { "id": "altar_kroth", "type": "stone_circle", "pos": { "x": 0, "z": -135 }, "scale": 1.4, "rotation": 0 },
+    { "id": "cofre_1", "type": "chest", "pos": { "x": -82, "z": 86 }, "scale": 1.15, "rotation": 45 },
+    { "id": "cofre_2", "type": "chest", "pos": { "x": 86, "z": 78 }, "scale": 1.15, "rotation": -60 }
+  ],
+  "paths": [
+    { "id": "c_1", "name": "Sendero de Ceniza", "style": "piedra", "width": 4.4, "from": "portal_cripta", "to": "arco_abismo" },
+    { "id": "c_2", "name": "Calzada de Kroth", "style": "piedra", "width": 4.8, "from": "arco_abismo", "to": "altar_kroth" }
+  ],
+  "cameras": {
+    "hero": { "pos": [26, 36, 200], "lookAt": [0, 16, -80], "relativeToGround": false },
+    "aerial": { "pos": [0, 185, 225], "lookAt": [0, 10, -20], "relativeToGround": false },
+    "walk_start": { "pos": [0, 3, 170], "lookAt": [0, 3, 110], "relativeToGround": true }
+  }
+}

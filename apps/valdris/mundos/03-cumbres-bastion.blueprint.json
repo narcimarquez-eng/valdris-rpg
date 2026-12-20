@@ -1,0 +1,59 @@
+{
+  "name": "Cumbres de la Arpía y Bastión Caído",
+  "size": 512,
+  "res": 193,
+  "biome": "nevado",
+  "skyboxPreset": "volumetric_clouds",
+  "rockStyle": "snowy",
+  "atmosphere": {
+    "timeOfDay": 11.5,
+    "sunAzimuth": 210,
+    "exposure": 1.06,
+    "sunIntensity": 1.35,
+    "ambientLight": 1.2,
+    "fogDensity": 0.22,
+    "clouds": 0.62,
+    "weather": "snow",
+    "realisticWeather": true
+  },
+  "terrain": {
+    "preset": "highlands",
+    "seed": 303,
+    "reliefScale": 0.85,
+    "zones": [
+      { "mode": "flatten", "pos": { "x": 0, "z": 165 }, "radius": 44, "height": 8 },
+      { "mode": "plateau", "pos": { "x": 0, "z": -125 }, "radius": 74, "height": 22, "talud": 0.42, "irregular": 0.1 },
+      { "mode": "ramp", "pos": { "x": 0, "z": -28 }, "to": { "x": 0, "z": -82 }, "width": 16 }
+    ]
+  },
+  "pois": [
+    { "id": "inicio", "type": "spawn", "pos": { "x": 0, "z": 162 }, "scale": 1, "rotation": -180 },
+    { "id": "portal_bosque", "type": "portal", "pos": { "x": 0, "z": 182 }, "scale": 1.15, "rotation": 0, "props": { "color": "#a8ff7a", "canal": "bosque" } },
+    { "id": "hoguera_bastion", "type": "campfire", "pos": { "x": 14, "z": 152 }, "scale": 1.05, "rotation": -25 },
+    { "id": "puerta_bastion", "type": "gate", "style": "durin", "pos": { "x": 0, "z": -20 }, "scale": 1.35, "rotation": 0 },
+    { "id": "bastion_caido", "type": "ruin", "style": "muralla", "pos": { "x": 0, "z": -128 }, "scale": 1.45, "rotation": 0 },
+    { "id": "torre_arpia", "type": "watchtower", "pos": { "x": -82, "z": 36 }, "scale": 1.15, "rotation": 45 },
+    { "id": "altar_grieta", "type": "stone_circle", "pos": { "x": 106, "z": 28 }, "scale": 1.15, "rotation": 0 },
+    { "id": "afloramiento_1", "type": "outcrop", "pos": { "x": -116, "z": -86 }, "scale": 1.1, "rotation": 60, "props": { "roca": "granito", "forma": "pared", "tam": 2 } },
+    { "id": "afloramiento_2", "type": "outcrop", "pos": { "x": 116, "z": -92 }, "scale": 1.1, "rotation": -55, "props": { "roca": "granito", "forma": "pared", "tam": 2 } },
+    { "id": "portal_cripta", "type": "portal", "pos": { "x": 0, "z": -176 }, "scale": 1.2, "rotation": 0, "props": { "color": "#7b8cff", "canal": "cripta" } },
+    { "id": "cofre_1", "type": "chest", "pos": { "x": -96, "z": 48 }, "scale": 1.15, "rotation": 90 },
+    { "id": "cofre_2", "type": "chest", "pos": { "x": 42, "z": -142 }, "scale": 1.15, "rotation": -45 },
+    { "id": "bosque_1", "type": "forest", "pos": { "x": -118, "z": 118 }, "radius": 38, "density": 0.62, "scale": 1, "rotation": 0 },
+    { "id": "bosque_2", "type": "forest", "pos": { "x": 118, "z": 118 }, "radius": 38, "density": 0.62, "scale": 1, "rotation": 0 },
+    { "id": "bosque_3", "type": "forest", "pos": { "x": -132, "z": -14 }, "radius": 34, "density": 0.58, "scale": 1, "rotation": 0 },
+    { "id": "bosque_4", "type": "forest", "pos": { "x": 146, "z": -24 }, "radius": 34, "density": 0.58, "scale": 1, "rotation": 0 }
+  ],
+  "paths": [
+    { "id": "c_1", "name": "Ascenso al Bastión", "style": "piedra", "width": 4.2, "from": "portal_bosque", "to": "puerta_bastion" },
+    { "id": "c_2", "name": "Rampa del Bastión", "style": "piedra", "width": 4.4, "from": "puerta_bastion", "to": "bastion_caido" },
+    { "id": "c_3", "name": "Paso de la Cripta", "style": "piedra", "width": 4.0, "from": "bastion_caido", "to": "portal_cripta" },
+    { "id": "c_4", "name": "Senda de la Torre", "style": "grava", "width": 3.6, "from": "hoguera_bastion", "to": "torre_arpia" },
+    { "id": "c_5", "name": "Senda del Altar", "style": "grava", "width": 3.6, "from": "hoguera_bastion", "to": "altar_grieta" }
+  ],
+  "cameras": {
+    "hero": { "pos": [26, 42, 202], "lookAt": [0, 18, -20], "relativeToGround": false },
+    "aerial": { "pos": [0, 190, 225], "lookAt": [0, 14, -20], "relativeToGround": false },
+    "walk_start": { "pos": [0, 3, 170], "lookAt": [0, 4, 120], "relativeToGround": true }
+  }
+}

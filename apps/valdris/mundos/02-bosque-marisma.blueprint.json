@@ -1,0 +1,58 @@
+{
+  "name": "Bosque Umbrío y Marisma de Óxido",
+  "size": 512,
+  "res": 193,
+  "biome": "otono",
+  "skyboxPreset": "dynamic_mist",
+  "rockStyle": "mossy",
+  "atmosphere": {
+    "timeOfDay": 16.2,
+    "sunAzimuth": 260,
+    "exposure": 1.08,
+    "sunIntensity": 1.05,
+    "ambientLight": 1.05,
+    "fogDensity": 0.28,
+    "clouds": 0.68,
+    "weather": "fireflies"
+  },
+  "terrain": {
+    "preset": "valley_cliff",
+    "seed": 202,
+    "reliefScale": 0.95,
+    "zones": [
+      { "mode": "flatten", "pos": { "x": 0, "z": 165 }, "radius": 44, "height": 5 },
+      { "mode": "flatten", "pos": { "x": 0, "z": -165 }, "radius": 52, "height": 8 },
+      { "mode": "flatten", "pos": { "x": -96, "z": -10 }, "radius": 38, "height": 6 }
+    ]
+  },
+  "pois": [
+    { "id": "inicio", "type": "spawn", "pos": { "x": 0, "z": 162 }, "scale": 1, "rotation": -180 },
+    { "id": "portal_villa", "type": "portal", "pos": { "x": 0, "z": 182 }, "scale": 1.15, "rotation": 0, "props": { "color": "#ffbc66", "canal": "villa" } },
+    { "id": "hoguera_marisma", "type": "campfire", "pos": { "x": 14, "z": 152 }, "scale": 1.05, "rotation": -30 },
+    { "id": "lago_oxido", "type": "lake", "pos": { "x": 54, "z": 20 }, "radius": 28, "scale": 1, "rotation": 0, "props": { "profundidad": 4.2, "realista": true }, "carveBasin": true },
+    { "id": "cascada_oxido", "type": "waterfall", "style": "tall", "pos": { "x": 92, "z": -14 }, "scale": 1, "rotation": -125 },
+    { "id": "puente_marisma", "type": "bridge", "pos": { "x": 28, "z": 20 }, "scale": 1, "rotation": 90, "props": { "largo": 24, "ancho": 3.8 } },
+    { "id": "santuario_bosque", "type": "shrine", "pos": { "x": -96, "z": -10 }, "scale": 1.1, "rotation": 90 },
+    { "id": "arco_bosque", "type": "stone_arch", "style": "mossy", "pos": { "x": 0, "z": 78 }, "scale": 1.2, "rotation": 0 },
+    { "id": "altar_grieta", "type": "stone_circle", "pos": { "x": -118, "z": -104 }, "scale": 1.15, "rotation": 0 },
+    { "id": "portal_cumbres", "type": "portal", "pos": { "x": 0, "z": -176 }, "scale": 1.2, "rotation": 0, "props": { "color": "#9be7ff", "canal": "cumbres" } },
+    { "id": "cofre_1", "type": "chest", "pos": { "x": -112, "z": 12 }, "scale": 1.15, "rotation": 40 },
+    { "id": "cofre_2", "type": "chest", "pos": { "x": 96, "z": -68 }, "scale": 1.15, "rotation": -140 },
+    { "id": "bosque_1", "type": "forest", "pos": { "x": -92, "z": 112 }, "radius": 38, "density": 0.72, "scale": 1, "rotation": 0 },
+    { "id": "bosque_2", "type": "forest", "pos": { "x": 118, "z": 110 }, "radius": 38, "density": 0.68, "scale": 1, "rotation": 0 },
+    { "id": "bosque_3", "type": "forest", "pos": { "x": -148, "z": -28 }, "radius": 40, "density": 0.75, "scale": 1, "rotation": 0 },
+    { "id": "bosque_4", "type": "forest", "pos": { "x": 134, "z": -108 }, "radius": 38, "density": 0.68, "scale": 1, "rotation": 0 },
+    { "id": "bosque_5", "type": "forest", "pos": { "x": -52, "z": -128 }, "radius": 32, "density": 0.6, "scale": 1, "rotation": 0 }
+  ],
+  "paths": [
+    { "id": "c_1", "name": "Entrada al Bosque", "style": "tierra", "width": 4.2, "from": "portal_villa", "to": "arco_bosque" },
+    { "id": "c_2", "name": "Sendero Central", "style": "tierra", "width": 4.0, "from": "arco_bosque", "to": "santuario_bosque" },
+    { "id": "c_3", "name": "Ruta a las Cumbres", "style": "tierra", "width": 4.0, "from": "arco_bosque", "to": "portal_cumbres" },
+    { "id": "c_4", "name": "Senda de la Grieta", "style": "grava", "width": 3.6, "from": "santuario_bosque", "to": "altar_grieta" }
+  ],
+  "cameras": {
+    "hero": { "pos": [22, 18, 196], "lookAt": [0, 6, 95], "relativeToGround": false },
+    "aerial": { "pos": [0, 185, 225], "lookAt": [0, 8, -10], "relativeToGround": false },
+    "walk_start": { "pos": [0, 3, 170], "lookAt": [0, 2, 130], "relativeToGround": true }
+  }
+}

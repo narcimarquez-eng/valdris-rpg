@@ -1,0 +1,10 @@
+{
+  "name": "Valdris: Crónicas del Abismo",
+  "short_name": "Valdris RPG",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0c0f14",
+  "theme_color": "#0c0f14"
+}

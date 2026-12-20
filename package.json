@@ -1,0 +1,19 @@
+{
+  "name": "valdris-rpg",
+  "private": true,
+  "description": "Valdris: Crónicas del Abismo — Action-RPG 3D sobre el motor Mundos-2.0 con enemigos de salon-3d-mejoras",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js",
+    "test": "node --test test/*.test.js apps/*/test/*.test.js",
+    "catalogo": "node tools/generar-catalogo-rpg.mjs ../Creador-de-mundos-Rpg",
+    "test:lento": "node --test test/lento/*.test.js"
+  },
+  "dependencies": {
+    "@dgreenheck/ez-tree": "^1.1.0",
+    "@google/genai": "^3.9.0",
+    "express": "^5.3.0"
+  }
+}

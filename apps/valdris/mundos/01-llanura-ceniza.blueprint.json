@@ -1,0 +1,62 @@
+{
+  "name": "Llanura de Ceniza y Villa de Valdris",
+  "size": 512,
+  "res": 193,
+  "biome": "templado",
+  "skyboxPreset": "dynamic_golden",
+  "rockStyle": "granite",
+  "atmosphere": {
+    "timeOfDay": 16.5,
+    "sunAzimuth": 235,
+    "exposure": 1.12,
+    "sunIntensity": 1.4,
+    "ambientLight": 1.15,
+    "fogDensity": 0.16,
+    "clouds": 0.36,
+    "weather": "clear"
+  },
+  "terrain": {
+    "preset": "plains",
+    "seed": 101,
+    "reliefScale": 0.9,
+    "zones": [
+      { "mode": "flatten", "pos": { "x": 0, "z": 110 }, "radius": 82, "height": 4 },
+      { "mode": "plateau", "pos": { "x": 0, "z": -160 }, "radius": 72, "height": 12, "talud": 0.45, "irregular": 0.1 },
+      { "mode": "ramp", "pos": { "x": 0, "z": -50 }, "to": { "x": 0, "z": -118 }, "width": 16 }
+    ]
+  },
+  "pois": [
+    { "id": "inicio", "type": "spawn", "pos": { "x": 0, "z": 170 }, "scale": 1, "rotation": -180 },
+    { "id": "puerta_sur", "type": "gate", "style": "fortaleza", "pos": { "x": 0, "z": 190 }, "scale": 1.25, "rotation": 0 },
+    { "id": "fuente_valdris", "type": "fountain", "pos": { "x": 0, "z": 146 }, "scale": 1.25, "rotation": 0 },
+    { "id": "hoguera_villa", "type": "campfire", "pos": { "x": 18, "z": 154 }, "scale": 1.05, "rotation": 20 },
+    { "id": "villa_valdris", "type": "village_cluster", "pos": { "x": 0, "z": 96 }, "radius": 42, "style": "medieval", "scale": 1, "rotation": 180 },
+    { "id": "molino_este", "type": "windmill", "pos": { "x": 76, "z": 128 }, "scale": 1.05, "rotation": -45 },
+    { "id": "ruina_oeste", "type": "ruin", "style": "arco_roto", "pos": { "x": -96, "z": 30 }, "scale": 1.15, "rotation": 32 },
+    { "id": "torre_norte", "type": "watchtower", "pos": { "x": -62, "z": -58 }, "scale": 1.1, "rotation": 18 },
+    { "id": "altar_grieta", "type": "stone_circle", "pos": { "x": 108, "z": -12 }, "scale": 1.15, "rotation": 0 },
+    { "id": "arco_norte", "type": "stone_arch", "style": "mossy", "pos": { "x": 0, "z": -48 }, "scale": 1.25, "rotation": 0 },
+    { "id": "portal_bosque", "type": "portal", "pos": { "x": 0, "z": -186 }, "scale": 1.2, "rotation": 0, "props": { "color": "#46c8ff", "canal": "bosque" } },
+    { "id": "cofre_1", "type": "chest", "pos": { "x": -108, "z": 18 }, "scale": 1.15, "rotation": 65 },
+    { "id": "cofre_2", "type": "chest", "pos": { "x": 124, "z": -32 }, "scale": 1.15, "rotation": -110 },
+    { "id": "pradera_flores_1", "type": "flower_meadow", "pos": { "x": 46, "z": 148 }, "radius": 20, "scale": 1, "rotation": 0 },
+    { "id": "bosque_1", "type": "forest", "pos": { "x": -142, "z": 115 }, "radius": 38, "density": 0.65, "scale": 1, "rotation": 0 },
+    { "id": "bosque_2", "type": "forest", "pos": { "x": 152, "z": 92 }, "radius": 36, "density": 0.6, "scale": 1, "rotation": 0 },
+    { "id": "bosque_3", "type": "forest", "pos": { "x": -138, "z": -95 }, "radius": 42, "density": 0.65, "scale": 1, "rotation": 0 },
+    { "id": "bosque_4", "type": "forest", "pos": { "x": 146, "z": -118 }, "radius": 36, "density": 0.6, "scale": 1, "rotation": 0 }
+  ],
+  "paths": [
+    { "id": "c_1", "name": "Entrada a Villa", "style": "adoquin", "width": 4.4, "from": "puerta_sur", "to": "fuente_valdris" },
+    { "id": "c_2", "name": "Plaza a Ciudadela", "style": "adoquin", "width": 4.4, "from": "fuente_valdris", "to": "villa_valdris" },
+    { "id": "c_3", "name": "Camino del Norte", "style": "tierra", "width": 4.2, "from": "villa_valdris", "to": "arco_norte" },
+    { "id": "c_4", "name": "Rampa al Portal", "style": "piedra", "width": 4.2, "from": "arco_norte", "to": "portal_bosque" },
+    { "id": "c_5", "name": "Senda del Oeste", "style": "tierra", "width": 3.8, "from": "villa_valdris", "to": "ruina_oeste" },
+    { "id": "c_6", "name": "Senda de la Grieta", "style": "tierra", "width": 3.8, "from": "villa_valdris", "to": "altar_grieta" },
+    { "id": "c_7", "name": "Camino al Molino", "style": "grava", "width": 3.6, "from": "hoguera_villa", "to": "molino_este" }
+  ],
+  "cameras": {
+    "hero": { "pos": [26, 30, 200], "lookAt": [0, 12, 118], "relativeToGround": false },
+    "aerial": { "pos": [0, 175, 225], "lookAt": [0, 8, 10], "relativeToGround": false },
+    "walk_start": { "pos": [0, 3, 178], "lookAt": [0, 2, 146], "relativeToGround": true }
+  }
+}

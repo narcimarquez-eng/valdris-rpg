@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Valdris RPG">
+  <meta name="theme-color" content="#0c0f14">
+  <title>Valdris: Crónicas del Abismo</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
+  <base href="../../">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+  <link rel="manifest" href="apps/valdris/manifest.webmanifest">
+  <link rel="stylesheet" href="apps/valdris/css/valdris.css">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #0c0f14; color: #ece6d8; font-family: system-ui, sans-serif; }
+    #vista { position: fixed; inset: 0; }
+    #arranque { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; letter-spacing: .1em; color: #ffe08a; pointer-events: none; }
+    #arranque.error { pointer-events: auto; color: #ff9c8a; padding: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="vista"></div>
+  <div id="arranque">Cargando motor Mundos 2.0…</div>
+  <script src="js/escenario-core.js"></script>
+  <script src="js/rally-disenado.js"></script>
+  <script src="js/pradera-atlas.js"></script>
+  <script src="js/texturas-lib.js"></script>
+  <script src="js/catalogo-rpg.js"></script>
+  <script src="js/almacen.js"></script>
+  <script type="module" src="apps/valdris/js/main.js"></script>
+</body>
+</html>
