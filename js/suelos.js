@@ -41,7 +41,7 @@ const GANANCIA_ROCA = { granito: 1.04, gris: 1.06, musgo: 1.08, estratos: 1.04, 
 // Rugosidad física base por capa (0..22): hielo/barro/asfalto más suaves, hierba/arena/tierra/roca más mates
 const RUGOSIDAD_CAPA = [
   0.88, 0.90, 0.92, 0.84, 0.91, 0.72, 0.66, 0.48, 0.86, 0.88, 0.94, 0.24,
-  0.76, 0.86, 0.90, 0.78, 0.82, 0.84, 0.86, 0.82, 0.84, 0.80, 0.78
+  0.90, 0.92, 0.94, 0.90, 0.82, 0.84, 0.86, 0.82, 0.84, 0.80, 0.78
 ];
 // Fuerza del relieve normal por capa (más acusado en rocas, adoquines, grava y caminos de tierra)
 const RELIEVE_CAPA = [
@@ -1252,7 +1252,7 @@ export function materialCamino(suelos) {
             tierraVar = mix(tierraVar, tierraVar * 1.24 + vec3(0.05, 0.048, 0.044), piedrecilla * 0.48 * cPesoTierra);
             colCam = mix(colCam, tierraVar, cPesoTierra);
             cNormPert = mix(cNormPert, cNormPert * 1.35 + (npGrav.rg * 2.0 - 1.0) * (0.45 + 0.55 * gravMask), cPesoTierra);
-            cRoughPbr = mix(cRoughPbr, mix(0.95, 0.78, gravMask * 0.6 + piedrecilla * 0.4), cPesoTierra);
+            cRoughPbr = mix(cRoughPbr, mix(0.96, 0.88, gravMask * 0.6 + piedrecilla * 0.4), cPesoTierra);
             aoCam = mix(aoCam, aoCam * mix(0.84, 1.06, chGrav.a * 0.55 + granoFino * 0.45), cPesoTierra);
           }
 

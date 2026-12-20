@@ -8,9 +8,9 @@
   "atmosphere": {
     "timeOfDay": 16.2,
     "sunAzimuth": 260,
-    "exposure": 1.08,
+    "exposure": 0.94,
     "sunIntensity": 1.05,
-    "ambientLight": 1.05,
+    "ambientLight": 0.32,
     "fogDensity": 0.28,
     "clouds": 0.68,
     "weather": "fireflies"

@@ -8,9 +8,9 @@
   "atmosphere": {
     "timeOfDay": 16.5,
     "sunAzimuth": 235,
-    "exposure": 1.12,
-    "sunIntensity": 1.4,
-    "ambientLight": 1.15,
+    "exposure": 0.96,
+    "sunIntensity": 1.25,
+    "ambientLight": 0.35,
     "fogDensity": 0.16,
     "clouds": 0.36,
     "weather": "clear"
@@ -30,7 +30,7 @@
     { "id": "puerta_sur", "type": "gate", "style": "fortaleza", "pos": { "x": 0, "z": 190 }, "scale": 1.25, "rotation": 0 },
     { "id": "fuente_valdris", "type": "fountain", "pos": { "x": 0, "z": 146 }, "scale": 1.25, "rotation": 0 },
     { "id": "hoguera_villa", "type": "campfire", "pos": { "x": 18, "z": 154 }, "scale": 1.05, "rotation": 20 },
-    { "id": "villa_valdris", "type": "village_cluster", "pos": { "x": 0, "z": 96 }, "radius": 42, "style": "medieval", "scale": 1, "rotation": 180 },
+    { "id": "villa_valdris", "type": "village_cluster", "pos": { "x": 0, "z": 96 }, "radius": 42, "style": "medieval", "scale": 1, "rotation": 180, "props": { "cfg": { "streetTexture": "t07" } } },
     { "id": "molino_este", "type": "windmill", "pos": { "x": 76, "z": 128 }, "scale": 1.05, "rotation": -45 },
     { "id": "ruina_oeste", "type": "ruin", "style": "arco_roto", "pos": { "x": -96, "z": 30 }, "scale": 1.15, "rotation": 32 },
     { "id": "torre_norte", "type": "watchtower", "pos": { "x": -62, "z": -58 }, "scale": 1.1, "rotation": 18 },
@@ -46,8 +46,8 @@
     { "id": "bosque_4", "type": "forest", "pos": { "x": 146, "z": -118 }, "radius": 36, "density": 0.6, "scale": 1, "rotation": 0 }
   ],
   "paths": [
-    { "id": "c_1", "name": "Entrada a Villa", "style": "adoquin", "width": 4.4, "from": "puerta_sur", "to": "fuente_valdris" },
-    { "id": "c_2", "name": "Plaza a Ciudadela", "style": "adoquin", "width": 4.4, "from": "fuente_valdris", "to": "villa_valdris" },
+    { "id": "c_1", "name": "Entrada a Villa", "style": "tierra", "width": 4.4, "from": "puerta_sur", "to": "fuente_valdris" },
+    { "id": "c_2", "name": "Plaza a Ciudadela", "style": "tierra", "width": 4.4, "from": "fuente_valdris", "to": "villa_valdris" },
     { "id": "c_3", "name": "Camino del Norte", "style": "tierra", "width": 4.2, "from": "villa_valdris", "to": "arco_norte" },
     { "id": "c_4", "name": "Rampa al Portal", "style": "piedra", "width": 4.2, "from": "arco_norte", "to": "portal_bosque" },
     { "id": "c_5", "name": "Senda del Oeste", "style": "tierra", "width": 3.8, "from": "villa_valdris", "to": "ruina_oeste" },

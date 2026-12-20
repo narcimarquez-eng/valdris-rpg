@@ -8,9 +8,9 @@
   "atmosphere": {
     "timeOfDay": 17.6,
     "sunAzimuth": 250,
-    "exposure": 1.14,
-    "sunIntensity": 1.15,
-    "ambientLight": 1.25,
+    "exposure": 0.95,
+    "sunIntensity": 1.1,
+    "ambientLight": 0.33,
     "fogDensity": 0.24,
     "clouds": 0.85,
     "weather": "ash"

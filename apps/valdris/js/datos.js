@@ -26,7 +26,7 @@ export const CLASES = {
   templario: {
     id: 'templario',
     nombre: 'Templario',
-    modelo: 'caballero',
+    modelo: 'paladin_real',
     icono: '🛡️',
     desc: 'Equilibrio entre espada y defensa. Alta vida y parada firme.',
     color: '#d4a84f',

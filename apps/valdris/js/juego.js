@@ -98,12 +98,12 @@ export class JuegoValdris {
     this.jugador = new JugadorValdris({ E: this.E, esc: this.mundo.esc, sdk: this.mundo.sdk, scene: this.scene });
     this.cam = new CamaraRPG(this.camara, this.E, this.mundo.esc);
 
-    const modInicial = await cargarModelosRegion('llanura', 'caballero', (p, k) => {
+    const modInicial = await cargarModelosRegion('llanura', 'paladin_real', (p, k) => {
       this.hud.cargando(`Cargando modelos 3D… ${Math.round(p * 100)} %`);
     });
     this.enemigos.setModelos(modInicial);
     this.mundoVal.poblar(REGION_POR_ID.llanura, modInicial, []);
-    this.jugador.setModelo(modInicial.caballero);
+    this.jugador.setModelo(modInicial.paladin_real);
     this.jugador.colocar(0, 168, Math.PI);
 
     this._mostrarMenuTitulo();
@@ -476,7 +476,7 @@ export class JuegoValdris {
       try {
         this.mundo.worldApi.patch({
           skyboxPreset: 'dynamic_golden',
-          atmosphere: { weather: 'clear', timeOfDay: 7.5, exposure: 1.18, fogDensity: 0.14 }
+          atmosphere: { weather: 'clear', timeOfDay: 7.5, exposure: 0.96, ambientLight: 0.35, fogDensity: 0.14 }
         });
       } catch {}
     }
@@ -510,7 +510,7 @@ export class JuegoValdris {
     try {
       this.mundo.worldApi.patch({
         skyboxPreset: 'dynamic_mist',
-        atmosphere: { weather: 'storm', weatherIntensity: 0.85, realisticWeather: true, timeOfDay: 18.4, fogDensity: 0.3 }
+        atmosphere: { weather: 'storm', weatherIntensity: 0.85, realisticWeather: true, timeOfDay: 18.4, exposure: 0.92, ambientLight: 0.30, fogDensity: 0.3 }
       });
     } catch {}
   }

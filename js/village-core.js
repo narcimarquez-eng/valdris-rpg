@@ -1466,14 +1466,14 @@ import { crearFabricaMaterialesMuralla, construirMurallaFortificada } from './mu
     // Doble cara: las mallas de calle se generan con el orden de vértices invertido
     // y, sin esto, solo se verían desde abajo.
     const matRoad = new THREE.MeshStandardMaterial({
-      roughness: 0.82,
-      metalness: 0.06,
+      roughness: 0.94,
+      metalness: 0.0,
       bumpScale: 0.075,
       side: THREE.DoubleSide
     });
     const matPlaza = new THREE.MeshStandardMaterial({
-      roughness: 0.74,
-      metalness: 0.08,
+      roughness: 0.92,
+      metalness: 0.0,
       bumpScale: 0.08,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -1643,26 +1643,24 @@ import { crearFabricaMaterialesMuralla, construirMurallaFortificada } from './mu
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.needsUpdate = true;
       }
-      const MatCallePbr = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
       const matOpts = Object.assign({
         map: tex || null,
         bumpMap: tex || null,
         bumpScale: 0.24,
-        color: '#e2e8f0',
-        roughness: 0.84,
-        metalness: 0.03,
+        color: '#d8d2c6',
+        roughness: 0.94,
+        metalness: 0.0,
         side: THREE.DoubleSide
-      }, THREE.MeshPhysicalMaterial ? { clearcoat: 0.14, clearcoatRoughness: 0.28 } : {},
-      alphaBorde ? {
+      }, alphaBorde ? {
         transparent: true,
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -4
       } : {});
-      const m = new MatCallePbr(matOpts);
+      const m = new THREE.MeshStandardMaterial(matOpts);
       const Rst = getRelieve();
-      if (Rst && tex) Rst.aplicarRelieveFoto(THREE, m, tex, { fuerza: 3.8, escala: 1.35, rugMin: 0.48, rugMax: 0.92, env: 1.0 });
+      if (Rst && tex) Rst.aplicarRelieveFoto(THREE, m, tex, { fuerza: 2.6, escala: 1.15, rugMin: 0.86, rugMax: 0.97, env: 0.25 });
       if (alphaBorde) {
         m.userData = Object.assign(m.userData || {}, { alphaBorde: true, texId });
         m.customProgramCacheKey = () => 'calle-urbana-borde-' + texId;
@@ -6930,7 +6928,7 @@ import { crearFabricaMaterialesMuralla, construirMurallaFortificada } from './mu
       matRoad.map = tx.roadTex;
       matRoad.bumpMap = tx.roadBumpTex;
       if (Rat && tx.roadBumpTex && tx.roadBumpTex.image) {
-        const sRd = Rat.desdeCanvas(THREE, tx.roadBumpTex.image, { clave: 'road:' + styleKey, tam: 256, fuerza: 3.4, rugMin: 0.52, rugMax: 0.92 });
+        const sRd = Rat.desdeCanvas(THREE, tx.roadBumpTex.image, { clave: 'road:' + styleKey, tam: 256, fuerza: 3.4, rugMin: 0.86, rugMax: 0.97 });
         if (sRd) { matRoad.normalMap = sRd.normalMap; matRoad.normalScale = new THREE.Vector2(1.2, 1.2); matRoad.roughnessMap = sRd.roughnessMap; matRoad.roughness = 1.0; matRoad.bumpMap = null; }
       }
       matRoad.needsUpdate = true;

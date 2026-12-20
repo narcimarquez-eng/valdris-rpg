@@ -11,12 +11,24 @@ const BASE = new URL('../modelos/', import.meta.url).href;
 // Definición exacta de cada modelo en apps/valdris/modelos/
 export const MODELOS = {
   // Héroes jugables
-  caballero: {
-    url: BASE + 'caballero.glb', altura: 1.98, centrarCadera: true,
-    clips: { idle: ['Idle'], walk: ['Walk'], run: ['run', 'Walk'], jump: ['jump'], dodge: ['dodge'],
-      slash: ['normal_slash', 'Attack'], heavy: ['normal_heavy', 'Attack'], attack: ['Attack', 'normal_slash'],
-      cast: ['ElementalShot'], nova: ['arcane_tempest'], hit: ['Hit'], death: ['Death'], victory: ['victory'] }
+  paladin_real: {
+    url: BASE + 'paladin_real.glb', altura: 1.96, centrarCadera: true,
+    clips: {
+      idle: ['armadura_idle', 'Idle'], walk: ['armadura_walk', 'Walk'], run: ['armadura_run', 'Walk'],
+      jump: ['armadura_jump'], dodge: ['armadura_dodge'],
+      slash: ['armadura_normal_slash', 'armadura_sword_double_cross', 'Attack'],
+      heavy: ['armadura_normal_heavy', 'armadura_overhead_cleave', 'Attack'],
+      attack: ['armadura_normal_combo', 'Attack'],
+      spin: ['armadura_spin_slash', 'WhirlwindSpin'],
+      whirlwind: ['armadura_whirlwind', 'WhirlwindSpin'],
+      thrust: ['armadura_thrust_lunge', 'armadura_sword_thunder_thrust', 'Attack'],
+      slam: ['armadura_ultimate_slam', 'StunCombo'],
+      nova: ['armadura_ultimate_nova', 'armadura_arcane_tempest'],
+      cast: ['ElementalShot', 'armadura_arcane_tempest'],
+      hit: ['armadura_hit', 'Hit'], death: ['Death'], victory: ['armadura_victory']
+    }
   },
+  get caballero() { return this.paladin_real; },
   soldado: {
     url: BASE + 'soldado.glb', altura: 1.88, centrarCadera: true,
     clips: { idle: ['Idle'], walk: ['Walk'], run: ['run', 'Walk'], jump: ['jump'], dodge: ['dodge'],

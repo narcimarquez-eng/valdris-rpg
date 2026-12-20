@@ -87,9 +87,16 @@ test('los 5 blueprints regionales existen, parsean y tienen POIs y cámaras requ
     assert.ok(ids.has('inicio'), `${r.id} sin POI inicio`);
     assert.ok(ids.has(r.hoguera), `${r.id} sin hoguera ${r.hoguera}`);
     assert.ok(ids.has(r.altarGrieta), `${r.id} sin altarGrieta ${r.altarGrieta}`);
+    assert.ok(bp.atmosphere.ambientLight >= 0.28 && bp.atmosphere.ambientLight <= 0.40, `${r.id} ambientLight fuera de 30-35%: ${bp.atmosphere.ambientLight}`);
+    if (r.id === 'llanura') {
+      assert.ok(bp.paths.every(p => p.style !== 'adoquin'), 'llanura no debe usar caminos adoquin');
+      const villa = bp.pois.find(p => p.id === 'villa_valdris');
+      assert.equal(villa?.props?.cfg?.streetTexture, 't07', 'villa_valdris debe usar streetTexture t07');
+    }
     if (r.portalSig) assert.ok(ids.has(r.portalSig.poi), `${r.id} sin portalSig`);
     if (r.portalAnt) assert.ok(ids.has(r.portalAnt.poi), `${r.id} sin portalAnt`);
   }
+  assert.ok(fs.existsSync(path.resolve('apps/valdris/modelos/paladin_real.glb')), 'Falta paladin_real.glb');
 });
 
 test('todas las ilustraciones WebP de historia, regiones, habilidades y combate existen y son válidas', () => {

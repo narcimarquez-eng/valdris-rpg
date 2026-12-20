@@ -8,9 +8,9 @@
   "atmosphere": {
     "timeOfDay": 22.8,
     "sunAzimuth": 150,
-    "exposure": 1.18,
-    "sunIntensity": 0.9,
-    "ambientLight": 1.25,
+    "exposure": 0.96,
+    "sunIntensity": 0.85,
+    "ambientLight": 0.32,
     "fogDensity": 0.21,
     "clouds": 0.22,
     "weather": "fireflies"
@@ -46,10 +46,10 @@
     { "id": "bosque_2", "type": "forest", "pos": { "x": 134, "z": -74 }, "radius": 34, "density": 0.5, "scale": 1, "rotation": 0 }
   ],
   "paths": [
-    { "id": "c_1", "name": "Calzada de los Reyes", "style": "adoquin", "width": 4.4, "from": "portal_cumbres", "to": "arco_reyes" },
-    { "id": "c_2", "name": "Escalinata del Templo", "style": "adoquin", "width": 4.4, "from": "arco_reyes", "to": "templo_reyes" },
+    { "id": "c_1", "name": "Calzada de los Reyes", "style": "piedra", "width": 4.4, "from": "portal_cumbres", "to": "arco_reyes" },
+    { "id": "c_2", "name": "Escalinata del Templo", "style": "piedra", "width": 4.4, "from": "arco_reyes", "to": "templo_reyes" },
     { "id": "c_3", "name": "Senda al Abismo", "style": "piedra", "width": 4.0, "from": "templo_reyes", "to": "portal_abismo" },
-    { "id": "c_4", "name": "Camino del Círculo", "style": "adoquin", "width": 3.8, "from": "hoguera_cripta", "to": "circulo_reyes" }
+    { "id": "c_4", "name": "Camino del Círculo", "style": "piedra", "width": 3.8, "from": "hoguera_cripta", "to": "circulo_reyes" }
   ],
   "cameras": {
     "hero": { "pos": [24, 34, 198], "lookAt": [0, 14, 20], "relativeToGround": false },
